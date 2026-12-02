@@ -1,0 +1,6 @@
+# Observabilidade, resposta e recuperação
+- Inventário de eventos, formato, origem, retenção, acesso e responsável. Registre autenticação falha, mudanças de papel, exportação, alteração de credencial (não valor), rejeições de autorização, operações administrativas e financeiras.
+- IDs de correlação e timestamp UTC/offset; sanitizar entradas para evitar log injection. Não logar JWT, cookies, segredos, corpos integrais, PII desnecessária; proteger logs contra leitura, adulteração e exclusão; acesso auditado.
+- Definir alertas de spikes de erros, limites, abuso, falhas de autenticação, ações admin, custos e falhas de backup. Limiares dependem do sistema; responsável, canal e runbook claros. Teste alerta com evento sintético, sem notificar terceiros sem permissão.
+- Backup com RPO/RTO definidos pelo negócio; criptografia e privilégios, restauração em ambiente isolado, teste de integridade; backup não equivale a restore. Rollback de aplicação e estratégia para migração irreversível, preferir expand/contract; não executar restauração real sem autorização.
+- Incidente: conter, preservar evidência, dimensionar, corrigir e retestar; consultar [lgpd-incidentes.md](lgpd-incidentes.md) para obrigações legais. C17/C18/C26/C27.

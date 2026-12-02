@@ -1,0 +1,131 @@
+{
+  "classe": "A",
+  "commit": "",
+  "ambiente": "",
+  "escopo": "",
+  "integral": false,
+  "controles": {
+    "C01": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C02": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C03": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C04": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C05": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C06": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C07": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C08": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C09": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C10": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C11": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C12": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C13": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C14": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C15": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C16": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C17": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C18": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C19": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C20": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C21": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C22": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C23": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C24": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C25": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C26": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C27": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C28": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C29": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    },
+    "C30": {
+      "resultado": "NÃO VERIFICADO",
+      "evidencia": ""
+    }
+  },
+  "achados": [],
+  "aprovacao": null
+}

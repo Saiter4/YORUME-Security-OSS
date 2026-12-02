@@ -1,0 +1,42 @@
+rules:
+  - id: yorume-python-unsafe-eval
+    languages: [python]
+    severity: ERROR
+    message: Review dynamic code execution.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+    metadata:
+      cwe: CWE-95
+
+  - id: yorume-python-shell-injection
+    languages: [python]
+    severity: ERROR
+    message: Review shell execution and input validation.
+    pattern-either:
+      - pattern: subprocess.run(..., shell=True, ...)
+      - pattern: subprocess.Popen(..., shell=True, ...)
+      - pattern: os.system(...)
+    metadata:
+      cwe: CWE-78
+
+  - id: yorume-python-unsafe-deserialization
+    languages: [python]
+    severity: ERROR
+    message: Review unsafe deserialization.
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+    metadata:
+      cwe: CWE-502
+
+  - id: yorume-python-insecure-random
+    languages: [python]
+    severity: WARNING
+    message: Do not use random for security-sensitive tokens.
+    pattern-either:
+      - pattern: random.choice(...)
+      - pattern: random.choices(...)
+      - pattern: random.randint(...)
+    metadata:
+      cwe: CWE-330
