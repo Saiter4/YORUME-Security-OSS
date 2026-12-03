@@ -3,7 +3,10 @@
 não usa rede, não abre .env* e nunca mostra valores de variáveis.
 
 Saída: 0 sem divergência detectada (leia "situacao": pode não ter sido conferido),
-1 instalação diverge do lockfile, 2 erro de uso."""
+1 instalação diverge do lockfile, 2 erro de uso.
+
+npm: compara a versão de cada pacote instalado com o lockfile. pnpm: compara apenas o
+lockfile do projeto com o lockfile gravado na instalação, sem abrir os pacotes."""
 import argparse
 import json
 import os
@@ -72,7 +75,7 @@ def lock_drift(root):
         if not installed.is_file():
             return 'pnpm', 'dependências não instaladas', []
         same = installed.read_bytes().replace(b'\r\n', b'\n') == (root / 'pnpm-lock.yaml').read_bytes().replace(b'\r\n', b'\n')
-        return 'pnpm', 'confere' if same else 'pode divergir', [] if same else ['o lockfile da instalação é diferente do lockfile do projeto']
+        return 'pnpm', 'lockfiles iguais (pacotes instalados não conferidos)' if same else 'pode divergir', [] if same else ['o lockfile da instalação é diferente do lockfile do projeto']
     for name in ('yarn.lock', 'bun.lock', 'bun.lockb', 'poetry.lock', 'uv.lock', 'Pipfile.lock', 'requirements.txt', 'Cargo.lock', 'go.sum', 'composer.lock', 'Gemfile.lock'):
         if (root / name).is_file():
             return name, 'não conferido por este script', []

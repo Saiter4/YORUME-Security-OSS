@@ -6,11 +6,11 @@ Faça antes de investigar. Um teste que falha numa instalação errada não prov
 Rode `python <pasta-da-skill>/scripts/preflight.py <raiz-do-projeto>`. Ele só lê arquivos: não executa código do projeto, não usa rede e não abre `.env*`. Sem Python, confira à mão os mesmos pontos:
 
 - commit e arquivos modificados;
-- versões instaladas contra o lockfile;
+- versões instaladas contra o lockfile (em pnpm, só os dois lockfiles);
 - variáveis do terminal que o projeto ou suas dependências usam, só pelo nome;
 - nomes dos scripts declarados e ferramentas de verificação já instaladas.
 
-Leia o campo `situacao`: código de saída 0 significa "sem divergência detectada", não "conferido". O script compara versões em npm (lockfile 2 e 3, com transitivas e workspaces) e compara os lockfiles em pnpm. Não confere integridade dos arquivos, Yarn, Bun nem outras linguagens. Dependências de desenvolvimento omitidas na instalação aparecem como ausentes.
+Leia o campo `situacao`: código de saída 0 significa "sem divergência detectada", não "conferido". Em **npm** (lockfile 2 e 3), o script compara a versão de cada pacote instalado, com transitivas e workspaces. Em **pnpm**, compara só o lockfile do projeto com o lockfile gravado na instalação: lockfiles iguais não provam que os pacotes em `node_modules` estão íntegros ou nas versões certas. Não confere integridade dos arquivos, Yarn, Bun nem outras linguagens. Dependências de desenvolvimento omitidas na instalação aparecem como ausentes.
 
 **Se o instalado diverge do lockfile:** a falha é do ambiente até prova em contrário. Registre em "Execução e limites", não como achado. Para atribuí-la ao projeto, repita com as versões do lockfile em cópia isolada. Instalar pacotes exige autorização. Sem ela, o teste afetado fica NÃO VERIFICADO.
 

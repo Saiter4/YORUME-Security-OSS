@@ -48,7 +48,7 @@ class PreflightTests(unittest.TestCase):
         self.write('node_modules/.pnpm/lock.yaml', 'a: 2\n')
         self.assertEqual(self.state()['situacao'], 'pode divergir')
         self.write('node_modules/.pnpm/lock.yaml', 'a: 1\n')
-        self.assertEqual(self.state()['situacao'], 'confere')
+        self.assertIn('pacotes instalados não conferidos', self.state()['situacao'])
 
     def test_environment_names_only(self):
         self.write('src/a.js', 'process.env.LOG_FORMAT')

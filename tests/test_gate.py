@@ -304,6 +304,44 @@ class GateTests(unittest.TestCase):
         legacy = {k: v for k, v in self.report().items() if k != 'esquema'}
         self.assertIn('templates/gate-report.json', run(legacy).stdout)
 
+    def test_incomplete_search_does_not_prove_absence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'p'
+            (root / 'src').mkdir(parents=True)
+            for name in ('app.js', 'controles.js'):
+                (root / 'src' / name).write_bytes((self.root / 'src' / name).read_bytes())
+            git(root, 'init', '-b', 'main')
+
+            def decide(evidence=None, finding=None):
+                git(root, 'add', '-A')
+                git(root, 'commit', '--allow-empty', '-m', 'x')
+                repo = gate.Repo(root)
+                report = self.report()
+                report['commit'] = report['aprovacao']['commit'] = repo.head
+                if evidence:
+                    report['controles']['C23'] = {**NA, 'evidencia': [evidence]}
+                report['achados'] = [finding] if finding else []
+                result = gate.evaluate(report, repo, TODAY)
+                return result['decisao'], ' | '.join(result['pendencias'])
+
+            padding = b'// linha\n' * 120_000
+            self.assertEqual(decide(NONE)[0], 'GO')
+            # Binário e lockfile grandes não escondem código.
+            (root / 'foto.png').write_bytes(b'PNG' + bytes(1_100_000))
+            (root / 'package-lock.json').write_bytes(padding)
+            self.assertEqual(decide(NONE)[0], 'GO')
+            # A superfície existe, mas está em um arquivo que a busca não lê.
+            (root / 'src/grande.js').write_bytes(padding + b'graphql();\n')
+            decision, pending = decide(NONE)
+            self.assertEqual(decision, 'PENDENTE')
+            self.assertIn('busca incompleta', pending)
+            self.assertIn('src/grande.js', pending)
+            # Vale também para equivalentes. Uma busca que não inclui o arquivo grande continua completa.
+            finding = {**self.finding(), 'excecao': self.exception()}
+            self.assertIn('busca incompleta', decide(finding=finding)[1])
+            finding['equivalentes'] = {**finding['equivalentes'], 'caminhos': ['src/app.js']}
+            self.assertEqual(decide(finding=finding)[0], 'GO')
+
     def test_catastrophic_regex_is_interrupted(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / 'p'

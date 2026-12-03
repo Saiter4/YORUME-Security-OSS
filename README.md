@@ -428,7 +428,7 @@ A skill orienta o uso de ferramentas externas quando instaladas e autorizadas: S
 
 | Script incluído | Finalidade |
 | --- | --- |
-| [`scripts/preflight.py`](scripts/preflight.py) | Comparar o instalado com o lockfile e listar variáveis do terminal que interferem, sem mostrar valores |
+| [`scripts/preflight.py`](scripts/preflight.py) | Comparar o instalado com o lockfile (em pnpm, só os lockfiles) e listar variáveis do terminal que interferem, sem mostrar valores |
 | [`scripts/check-gate.py`](scripts/check-gate.py) | Conferir o relatório JSON contra o repositório auditado |
 | [`scripts/inspect-db.sql`](scripts/inspect-db.sql) | Inspecionar metadados, roles, grants e políticas do PostgreSQL |
 
@@ -499,7 +499,7 @@ yorume-security/
 > [!NOTE]
 > A **v1.3.0 é candidata** e ainda não tem release. A última versão publicada é a **v1.2.1**, e os links e comandos de instalação acima apontam para ela.
 
-A versão 1.3.0 nasceu do uso da v1.2.1 em um bot de Discord real e de testes adversariais do gate. Ela tem 44 testes automatizados: 35 do validador e 9 da conferência de ambiente. Um deles é pulado no Windows sem permissão para criar links simbólicos. Consulte os workflows acima para o estado atual do CI.
+A versão 1.3.0 nasceu do uso da v1.2.1 em um bot de Discord real e de testes adversariais do gate. Ela tem 45 testes automatizados: 36 do validador e 9 da conferência de ambiente. Um deles é pulado no Windows sem permissão para criar links simbólicos. Consulte os workflows acima para o estado atual do CI.
 
 **Os testes verificam os scripts. Não medem a capacidade do agente de encontrar vulnerabilidades.**
 
@@ -535,11 +535,13 @@ Uma sessão por cenário, na versão candidata:
 - Não avaliados: `FORMAT=DETAILED`, REVIEW e RELEASE no Codex, projetos grandes e macOS.
 - A investigação depende do Claude ou Codex; não existe um scanner autônomo completo.
 - O gate confere arquivos, buscas e commit. Ele **não** julga se a evidência é relevante, não prova que um comando foi executado e não autentica registros nem aprovações. Um relatório falso e coerente ainda pode chegar a GO. Revise `nao_conferidas` e as evidências antes de aprovar.
-- `preflight.py` confere versões em npm e compara lockfiles em pnpm. Não confere integridade dos arquivos, Yarn, Bun nem outras linguagens.
+- `preflight.py` compara, em npm, a versão de cada pacote instalado com o lockfile. Em pnpm, compara só os dois lockfiles (o do projeto e o da instalação), não os pacotes instalados. Não confere integridade dos arquivos, Yarn, Bun nem outras linguagens.
 - O CI cobre Linux com Python 3.10 a 3.14. No Windows, a suíte rodou com 3.12 e 3.14. Para 3.9, só a sintaxe foi conferida.
 - Os [25 cenários comportamentais](tests/agent-evals.md) são um roteiro manual; a maioria ainda não foi executada.
 - `inspect-db.sql` rodou em um PostgreSQL embutido. Valide no Neon, Supabase ou servidor de destino.
 - O mapeamento OWASP ASVS é parcial; a skill não constitui certificação, sandbox ou garantia de ausência de falhas.
+
+**Versionamento:** o esquema JSON e a interface do Security Gate ainda estão em estabilização. Consulte a [política de versionamento](CONTRIBUTING.md#-política-de-versionamento).
 
 ## 🗺️ Roadmap proposto
 

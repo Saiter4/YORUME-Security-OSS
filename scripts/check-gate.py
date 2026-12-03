@@ -44,6 +44,9 @@ SIGNALS = {
     'C30': r'session|sess[aã]o|jsonwebtoken|\bjwt\b|cookie|oauth|reset_?password',
 }
 CODE = {'.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx', '.py', '.rb', '.go', '.php', '.java', '.kt', '.rs', '.cs', '.sql', '.vue', '.svelte'}
+MAX_FILE_BYTES = 1_000_000
+# Gerados por gerenciadores de pacotes: grandes, podem ficar fora da busca sem esconder código do projeto.
+LOCKFILES = {'package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'poetry.lock', 'uv.lock', 'pipfile.lock', 'cargo.lock', 'composer.lock', 'gemfile.lock', 'go.sum'}
 IGNORED = ('.claude/', '.agents/', '.codex/', 'node_modules/')
 
 
@@ -102,7 +105,7 @@ class Repo:
         names = self.git('ls-files', '-z').split('\0')
         self.files = [n for n in names if n and not n.startswith(IGNORED) and not secret_file(n)]
         self.cache = {}
-        self.too_big = set()
+        self.unread = set()
 
     def git(self, *args):
         # Sem variáveis GIT_* herdadas, hooks, fsmonitor ou escrita no índice.
@@ -123,13 +126,27 @@ class Repo:
                 # Um link, mesmo interno, poderia apontar para .env ou para fora da raiz.
                 linked = any(p.is_symlink() for p in (path, *path.parents) if p != self.root and self.root in p.parents)
                 ok = not linked and path.resolve().is_relative_to(self.root) and path.is_file()
-                if ok and path.stat().st_size > 1_000_000:
+                if ok and path.stat().st_size > MAX_FILE_BYTES:
                     ok = False
-                    self.too_big.add(rel)
+                    if self.is_text(path):
+                        self.unread.add(rel)
                 self.cache[rel] = path.read_text(encoding='utf-8', errors='ignore').splitlines() if ok else []
             except OSError:
                 self.cache[rel] = []
+                self.unread.add(rel)
         return self.cache[rel]
+
+    @staticmethod
+    def is_text(path):
+        if path.suffix in CODE:
+            return True
+        with path.open('rb') as file:
+            return b'\0' not in file.read(8192)
+
+    def gaps(self, globs=None):
+        """Arquivos de texto que a última busca deveria cobrir e não leu."""
+        return sorted(r for r in self.unread if r.rsplit('/', 1)[-1].lower() not in LOCKFILES
+                      and (not globs or any(fnmatch.fnmatch(r, g) for g in globs)))
 
     def count(self, pattern, globs=None, code_only=False):
         regex = re.compile(pattern, re.I)
@@ -161,6 +178,9 @@ def check_search(item, repo):
         total = repo.count(item['padrao'], globs)
     except (re.error, OverflowError, RecursionError):
         return 'padrão de busca inválido'
+    gaps = repo.gaps(globs)
+    if gaps:
+        return f"busca incompleta: {len(gaps)} arquivos acima de 1 MB ou ilegíveis não foram lidos ({', '.join(gaps[:3])})"
     return None if total == item['ocorrencias'] else f"busca declara {item['ocorrencias']} ocorrências e o repositório tem {total}"
 
 
@@ -378,8 +398,8 @@ def evaluate(report, repo=None, today=None):
         pending.append('Aprovação humana/revisão independente vinculada ao commit e ambiente ausente')
     else:
         unchecked.append('aprovação humana e revisão independente')
-    if repo is not None and repo.too_big:
-        unchecked.append(f'{len(repo.too_big)} arquivos acima de 1 MB ficaram fora das buscas')
+    if repo is not None and repo.unread:
+        unchecked.append(f'{len(repo.unread)} arquivos de texto acima de 1 MB ou ilegíveis ficaram fora das buscas')
     return {
         'decisao': 'NO-GO' if blockers else 'PENDENTE' if pending else 'GO',
         'bloqueadores': blockers,

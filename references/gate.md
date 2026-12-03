@@ -97,6 +97,7 @@ Opcional, em RELEASE. Copie [gate-report.json](../templates/gate-report.json) pa
 - Achado corrigido leva `reteste` do tipo `comando`.
 - PASS exige `comando` nos controles cuja evidência inclui teste, scanner ou inspeção. Uma `busca` sozinha não sustenta PASS. `registro` sozinho vale em C14, C15, C18, C19, C21, C22, C24, C26 e C27.
 - A mesma evidência em mais de 5 controles é recusada: diga o que o teste provou em cada um.
+- Uma busca incompleta não comprova nada: se um arquivo de texto do escopo tiver mais de 1 MB ou não puder ser lido, a decisão fica PENDENTE. Binários e lockfiles grandes não contam. Verifique o arquivo à parte e registre o controle como NÃO VERIFICADO, ou reduza o arquivo.
 - `--limite` (padrão 120 s) interrompe buscas que não terminam.
 - Relatório da v1.2.x: não há conversão automática, porque as evidências antigas eram texto livre. Preencha um novo a partir do modelo.
 
