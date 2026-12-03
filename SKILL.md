@@ -1,8 +1,8 @@
 ---
 name: yorume-security
-description: Use quando o pedido envolver auditoria de segurança, vulnerabilidade ou decisão de publicar em produção, e ao criar ou alterar login, sessão, permissões, isolamento entre clientes, políticas RLS, upload, webhook, pagamento, segredos, dependências ou ferramentas de IA/MCP.
+description: Use quando o pedido envolver auditoria de segurança, vulnerabilidade, vazamento de dados ou decisão de publicar em produção; ao corrigir um achado ou revisar de novo correções de segurança; e ao criar ou alterar login, sessão, permissões, papéis ou cargos, acesso administrativo, conteúdo privado, isolamento entre clientes, políticas RLS, upload, webhook, pagamento, segredos, dependências, bots ou ferramentas de IA/MCP.
 ---
-# YORUME Security v1.2.1
+# YORUME Security v1.3.0
 
 Código sem evidência é código não verificado. Cada conclusão aponta para um arquivo e linha, uma configuração lida ou um comando executado nesta sessão.
 
@@ -13,6 +13,7 @@ Código sem evidência é código não verificado. Cada conclusão aponta para u
 | Revisar, auditar, procurar falhas | AUDIT (padrão) | Nada |
 | Corrigir um achado | FIX | A correção do achado **e o teste dela**, salvo no projeto |
 | Implementar algo sensível | BUILD | O escopo pedido, já com teste negativo |
+| "Vale revisar de novo?", conferir correções já feitas | REVIEW | Nada |
 | "Posso publicar?" | RELEASE | Nada |
 
 "Mudança mínima" inclui a correção e o teste no repositório, sem limitar artificialmente o número de arquivos (por exemplo, `tests/salvar-nota.test.mjs`, executável com `node --test` se não houver outro executor). Teste em pasta temporária não conta como entregue.
@@ -29,7 +30,7 @@ Pedido explícito de correção/implementação autoriza apenas edições locais
 
 ## 3. Fluxo
 
-1. Registre commit, stack e versões. Liste as superfícies: rotas, Server Actions, RPCs, jobs, webhooks, uploads e ferramentas de IA.
+1. **Confira o ambiente antes de investigar**, conforme [references/ambiente.md](references/ambiente.md). Teste que falha com dependência divergente do lockfile não é achado do projeto. Registre commit, stack e versões. Liste as superfícies: rotas, Server Actions, RPCs, jobs, webhooks, uploads, eventos e comandos de bot e ferramentas de IA.
 2. Leia [references/gate.md](references/gate.md), classifique o projeto e monte a tabela de controles aplicáveis. Em FIX e BUILD, só os controles que a mudança toca, incluindo superfícies indiretamente afetadas; não emitir GO global com revisão parcial.
 3. Leia **apenas** as referências aplicáveis. Em AUDIT/RELEASE, use [references/threat-modeling.md](references/threat-modeling.md) e [references/ferramentas.md](references/ferramentas.md). Em BUILD/FIX, revise ameaças e controles afetados antes da mudança.
 
@@ -49,14 +50,20 @@ Pedido explícito de correção/implementação autoriza apenas edições locais
 | Logs, alertas, recuperação | [references/observabilidade.md](references/observabilidade.md) |
 
 4. Siga cada dado sensível do banco até a saída: consulta → retorno → componente ou JSON → navegador. Conferir só quem acessa a linha não mostra quais **campos** vazam.
-5. Antes de reportar, tente refutar cada achado: há outra camada que barra? O caminho é alcançável? Classifique por impacto, alcance, exposição e confiança; não invente CVE, CVSS ou ASVS. Use [references/owasp.md](references/owasp.md) quando mapear padrões.
-6. FIX e BUILD: escreva o teste negativo **na pasta de testes do projeto**, para ele continuar protegendo depois. Veja-o falhar (em FIX, pelo defeito original), implemente, veja-o passar e revise o diff. Se a correção exigir mudar uma função compartilhada, liste quem mais a usa. Teste também o caso permitido. Se não conseguir executar teste, não alegue reteste. Em BUILD, não introduza deliberadamente uma falha só para demonstrar teste vermelho.
+5. **Ao confirmar um achado, procure a mesma operação no projeto inteiro**, conforme [references/fluxos-equivalentes.md](references/fluxos-equivalentes.md). Faça isso antes de escrever o relatório ou encerrar a correção.
+6. Antes de reportar, tente refutar cada achado: há outra camada que barra? O caminho é alcançável? Classifique por impacto, alcance, exposição e confiança; não invente CVE, CVSS ou ASVS. Use [references/owasp.md](references/owasp.md) quando mapear padrões.
+7. FIX e BUILD: escreva o teste negativo **na pasta de testes do projeto**, para ele continuar protegendo depois. Veja-o falhar (em FIX, pelo defeito original), implemente, veja-o passar e revise o diff. Se a correção exigir mudar uma função compartilhada, liste quem mais a usa. Teste também o caso permitido. Se não conseguir executar teste, não alegue reteste. Em BUILD, não introduza deliberadamente uma falha só para demonstrar teste vermelho.
+
+8. AUDIT e RELEASE: **esgote as verificações locais antes do relatório.** Reveja cada NÃO VERIFICADO: se dá para resolver nesta sessão sem rede, banco ou instalação, resolva agora.
+
+### REVIEW
+Revise só o diff das correções, os fluxos afetados e equivalentes, os retestes e as pendências abertas. Rode os retestes de novo; não confie no resultado relatado. Use [templates/revisao.md](templates/revisao.md), sem a tabela de 30 controles e sem decisão de publicação. Se o diff mudar autenticação, autorização ou isolamento de forma ampla, recomende AUDIT.
 
 ## 4. Saída
 
 Leia [references/output-style.md](references/output-style.md) ao preparar a entrega. Use STANDARD por padrão; aceite FORMAT=COMPACT, STANDARD ou DETAILED e ICONS=OFF. Estilo nunca altera os critérios nem omite evidências obrigatórias. Use [templates/resumo-executivo.md](templates/resumo-executivo.md) como abertura, com contagens reais.
 
-AUDIT e RELEASE: use [templates/relatorio.md](templates/relatorio.md) inteiro, na resposta. A tabela de cobertura é obrigatória mesmo quando já existe um bloqueador. Aplique a decisão de gate.md; o validador opcional em [scripts/check-gate.py](scripts/check-gate.py) checa consistência, não comprova evidências. Nunca invente exceções ou aprovação.
+AUDIT e RELEASE: use [templates/relatorio.md](templates/relatorio.md) inteiro, na resposta. A tabela de cobertura é obrigatória mesmo quando já existe um bloqueador. Aplique a decisão de gate.md; o validador opcional em [scripts/check-gate.py](scripts/check-gate.py) reabre arquivos, repete buscas e confere o commit com `--raiz`, mas não comprova que um comando foi executado. Todo NÃO VERIFICADO leva tipo, motivo e o que falta. Nunca invente exceções ou aprovação.
 FIX e BUILD: use [templates/relatorio-visual.md](templates/relatorio-visual.md); informe o que mudou, o teste negativo com resultado antes e depois (quando aplicável), e o que ficou sem verificar. Não emitir GO global.
 
 Ícones são somente apresentação humana. Preserve valores canônicos no JSON e na saída de scripts. Para pedido de JSON estrito, não inclua decoração.

@@ -36,13 +36,24 @@ O = obrigatório · R = recomendado · – = não se aplica. Use a maior exigên
 | C21 | HTTPS/TLS e configuração segura de transporte | O | O | O | O | Configuração e headers/certificado em ambiente autorizado | V12 |
 | C22 | Headers/CSP, cache privado e hardening | O | O | O | O | Headers reais, teste cache A/B, ausência de debug | V3, V13, V14 |
 | C23 | Criptografia, hashing e ciclo de chaves | O | O | O | O | Inventário de algoritmos, KMS e teste de rotação aplicável | V11 |
-| C24 | Threat model e superfícies de confiança | O | O | O | O | Mapa, matriz ator/recurso e ameaças rastreadas | V15 |
+| C24 | Threat model e superfícies de confiança | O | O | O | O | Mapa, matriz ator/recurso e ameaças rastreadas, montados pelo agente no relatório | V15 |
 | C25 | Análise de código e dependências; scans aplicáveis | O | O | O | O | SAST ou revisão equivalente, SCA, secret scan, DAST quando necessário; versões e cobertura | V1, V15 |
 | C26 | Alertas, erros seguros e resposta operacional | R | O | O | O | Teste de alerta sintético e log redigido | V16 |
 | C27 | CI/CD, integridade de artefato e rollback | O | O | O | O | Configuração do pipeline ou processo equivalente e plano de rollback | V15 |
 | C28 | SSRF, traversal, redirecionamento e egress | O | O | O | O | Inventário de sinks e testes benignos de destinos/caminhos simulados | V1, V4, V13 |
 | C29 | Lógica de negócio, concorrência e idempotência | O | O | O | O | Testes de invariantes, duplicidade e concorrência aplicáveis | V2, V15 |
 | C30 | Sessões, tokens e recuperação com ciclo seguro | – | O | O | O | Testes de expiração, revogação, recuperação e assinatura | V6, V7, V9, V10 |
+
+### N/A não permitido
+
+Nestas classes a superfície sempre existe. Os demais controles aceitam N/A com justificativa e uma busca de zero ocorrências no código.
+
+| Classe | Controles |
+|---|---|
+| E | C01, C02, C16, C21, C22, C24, C25 |
+| A | C01, C09, C16, C24, C25, C27 |
+| M | C01, C04, C05, C06, C07, C08, C09, C16, C24, C25, C27 |
+| +S | C17, C18, C19 |
 
 ## Prioridade
 
@@ -67,4 +78,21 @@ Avalie em ordem; não pule cobertura por haver bloqueadores.
 
 PENDENTE e NO-GO não publicam. P2/P3 remanescentes (inclusive correções aguardando reteste) exigem exceção aprovada, responsável, mitigação, justificativa, prazo de correção e validade futura; use [template de exceção](../templates/security-exception.md). Exceções não transformam FAIL obrigatório em PASS e não dispensam evidência obrigatória. P0/P1 não admitem exceção. Falha de controle recomendado sem achado documentado exige triagem, não GO automático.
 
-PASS exige todas as evidências aplicáveis, inclusive testes quando previstos. N/A exige prova e justificativa. GO é recomendação vinculada ao commit, ambiente e evidências; não executa deploy. Faça revisão independente do diff antes da aprovação humana; para trabalho solo, use sessão nova. Nova mudança relevante invalida o gate anterior. Não use o validador como certificação.
+PASS exige todas as evidências aplicáveis, inclusive testes quando previstos. N/A exige prova e justificativa. NÃO VERIFICADO exige tipo (`LOCAL`, `TESTE`, `AUTORIZACAO`, `AMBIENTE` ou `REGISTRO`), motivo e o que falta, conforme [ambiente.md](ambiente.md). Falha causada só por instalação divergente do lockfile não é FAIL do projeto. GO é recomendação vinculada ao commit, ambiente e evidências; não executa deploy. Faça revisão independente do diff antes da aprovação humana; para trabalho solo, use sessão nova. Nova mudança relevante invalida o gate anterior. Não use o validador como certificação.
+
+## Relatório JSON para o validador
+
+Opcional, em RELEASE. Copie [gate-report.json](../templates/gate-report.json) para fora do projeto e rode `python scripts/check-gate.py <relatorio.json> --raiz <projeto>`. Sem `--raiz`, a decisão nunca é GO.
+
+| Evidência | Campos | O validador |
+|---|---|---|
+| `arquivo` | `caminho`, `linha`, `trecho` | Reabre o arquivo versionado e compara |
+| `busca` | `padrao` (regex), `ocorrencias`, `caminhos` opcional | Repete a busca, sem diferenciar maiúsculas, e compara o total de linhas |
+| `comando` | `comando`, `exit_code`, `resultado`, `exit_esperado` opcional | Confere só o formato e o código |
+| `registro` | `origem`, `data`, `descricao` | Confere só o formato |
+
+- NÃO VERIFICADO leva `pendencia`: `tipo`, `motivo` e `falta`.
+- N/A leva `justificativa` e uma `busca` com zero ocorrências. Se o código tiver sinais contrários, explique em `sinais_descartados`.
+- Achado P0 a P2 confirmado leva `equivalentes`: `padrao`, `ocorrencias` e `classificacao`.
+- Achado corrigido leva `reteste` do tipo `comando`.
+- Não cite segredos em `trecho` ou `resultado`.
