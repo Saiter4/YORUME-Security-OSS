@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Confere o ambiente antes da auditoria. Só lê arquivos: não executa código do projeto,
-não usa rede, não abre .env* e nunca mostra valores de variáveis."""
+não usa rede, não abre .env* e nunca mostra valores de variáveis.
+
+Saída: 0 sem divergência detectada (leia "situacao": pode não ter sido conferido),
+1 instalação diverge do lockfile, 2 erro de uso."""
 import argparse
 import json
 import os
@@ -15,19 +18,27 @@ CODE = {'.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx', '.py', '.r
 SYSTEM = {'PATH', 'PATHEXT', 'HOME', 'HOMEPATH', 'HOMEDRIVE', 'USER', 'USERNAME', 'USERPROFILE', 'SHELL', 'LANG', 'TERM', 'TEMP', 'TMP', 'PWD', 'OLDPWD', 'OS', 'COMSPEC', 'WINDIR', 'SYSTEMROOT', 'APPDATA', 'LOCALAPPDATA', 'PROGRAMFILES', 'PROGRAMDATA', 'HOSTNAME', 'COMPUTERNAME', 'SHLVL', 'EDITOR', 'DISPLAY'}
 TOOLS = ('gitleaks', 'semgrep', 'osv-scanner', 'trivy', 'pip-audit', 'node', 'npm', 'pnpm', 'yarn', 'docker', 'psql')
 MAX_BYTES = 500_000
+MAX_DIFFS = 50
 
 
 def load(path):
     try:
-        data = json.loads(path.read_text(encoding='utf-8'))
+        data = json.loads(path.read_text(encoding='utf-8-sig'))
         return data if isinstance(data, dict) else None
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         return None
 
 
+def section(data, key):
+    value = (data or {}).get(key)
+    return value if isinstance(value, dict) else {}
+
+
 def git(root, *args):
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith('GIT_')}
+    command = ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-c', f'core.hooksPath={os.devnull}', '-C', str(root), *args]
     try:
-        done = subprocess.run(['git', '-c', 'core.fsmonitor=false', '-C', str(root), *args], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=30)
+        done = subprocess.run(command, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=30, env=env)
     except (OSError, subprocess.TimeoutExpired):
         return None
     return done.stdout.strip() if done.returncode == 0 else None
@@ -35,23 +46,26 @@ def git(root, *args):
 
 def lock_drift(root):
     """Compara o lockfile com o instalado. Devolve (gerenciador, situação, diferenças)."""
-    if (root / 'package-lock.json').is_file():
-        lock = load(root / 'package-lock.json')
+    npm_lock = next((root / n for n in ('npm-shrinkwrap.json', 'package-lock.json') if (root / n).is_file()), None)
+    if npm_lock:
+        lock = load(npm_lock)
         if not lock or not isinstance(lock.get('packages'), dict):
-            return 'npm', 'lockfile não reconhecido', []
+            return 'npm', 'lockfile não reconhecido (exige lockfileVersion 2 ou 3)', []
         if not (root / 'node_modules').is_dir():
             return 'npm', 'dependências não instaladas', []
         diffs = []
         for rel, item in lock['packages'].items():
-            if not rel.startswith('node_modules/') or not isinstance(item, dict) or item.get('link') or '..' in rel.split('/'):
+            # Inclui transitivas aninhadas e node_modules dentro de workspaces.
+            if 'node_modules/' not in rel or not isinstance(item, dict) or item.get('link') or not re.fullmatch(r'[\w@./+~-]+', rel) or '..' in rel.split('/') or rel.startswith('/'):
                 continue
+            name = rel[13:] if rel.startswith('node_modules/') else rel
             wanted = item.get('version')
             manifest = load(root / rel / 'package.json')
             if manifest is None:
                 if not item.get('optional') and not item.get('peer') and not item.get('devOptional'):
-                    diffs.append(f'{rel[13:]}: lockfile {wanted}, ausente')
+                    diffs.append(f'{name}: lockfile {str(wanted)[:40]}, ausente')
             elif wanted and manifest.get('version') != wanted:
-                diffs.append(f"{rel[13:]}: lockfile {wanted}, instalado {manifest.get('version')}")
+                diffs.append(f"{name}: lockfile {str(wanted)[:40]}, instalado {str(manifest.get('version'))[:40]}")
         return 'npm', 'diverge' if diffs else 'confere', diffs
     if (root / 'pnpm-lock.yaml').is_file():
         installed = root / 'node_modules/.pnpm/lock.yaml'
@@ -71,11 +85,13 @@ def sources(root):
         for name in files:
             if Path(name).suffix in CODE and not name.startswith('.env'):
                 yield Path(folder) / name
-    manifest = load(root / 'package.json') or {}
+    manifest = load(root / 'package.json')
     for group in ('dependencies', 'devDependencies'):
-        for dep in manifest.get(group) or {}:
+        for dep in section(manifest, group):
+            if not re.fullmatch(r'(@[\w.-]+/)?\w[\w.-]*', dep):
+                continue
             base = root / 'node_modules' / dep
-            if '..' in dep or not base.is_dir():
+            if not base.is_dir():
                 continue
             for path in sorted(base.glob('*.*js'))[:20]:
                 yield path
@@ -99,13 +115,14 @@ def env_in_use(root, environ):
 def inspect(root, environ=None):
     environ = os.environ if environ is None else environ
     manager, state, diffs = lock_drift(root)
+    shown = diffs[:MAX_DIFFS] + ([f'... e mais {len(diffs) - MAX_DIFFS}'] if len(diffs) > MAX_DIFFS else [])
     dirty = git(root, 'status', '--porcelain')
     return {
         'commit': git(root, 'rev-parse', 'HEAD'),
         'arquivos_modificados': None if dirty is None else len(dirty.splitlines()),
-        'dependencias': {'origem': manager, 'situacao': state, 'diferencas': diffs},
+        'dependencias': {'origem': manager, 'situacao': state, 'diferencas': shown},
         'variaveis_do_terminal_citadas': env_in_use(root, environ),
-        'scripts_para_ler': (load(root / 'package.json') or {}).get('scripts') or {},
+        'scripts_para_ler': sorted(section(load(root / 'package.json'), 'scripts')),
         'ferramentas_no_path': [t for t in TOOLS if shutil.which(t)],
     }
 
@@ -113,7 +130,7 @@ def inspect(root, environ=None):
 def main():
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding='utf-8')
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('raiz', type=Path)
     root = parser.parse_args().raiz.resolve()
     if not root.is_dir():

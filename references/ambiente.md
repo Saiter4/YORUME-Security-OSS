@@ -8,11 +8,15 @@ Rode `python <pasta-da-skill>/scripts/preflight.py <raiz-do-projeto>`. Ele só l
 - commit e arquivos modificados;
 - versões instaladas contra o lockfile;
 - variáveis do terminal que o projeto ou suas dependências usam, só pelo nome;
-- scripts declarados e ferramentas de verificação já instaladas.
+- nomes dos scripts declarados e ferramentas de verificação já instaladas.
+
+Leia o campo `situacao`: código de saída 0 significa "sem divergência detectada", não "conferido". O script compara versões em npm (lockfile 2 e 3, com transitivas e workspaces) e compara os lockfiles em pnpm. Não confere integridade dos arquivos, Yarn, Bun nem outras linguagens. Dependências de desenvolvimento omitidas na instalação aparecem como ausentes.
 
 **Se o instalado diverge do lockfile:** a falha é do ambiente até prova em contrário. Registre em "Execução e limites", não como achado. Para atribuí-la ao projeto, repita com as versões do lockfile em cópia isolada. Instalar pacotes exige autorização. Sem ela, o teste afetado fica NÃO VERIFICADO.
 
 **Se uma variável do terminal interfere:** repita o teste sem ela, só naquele processo, por exemplo `env -u LOG_FORMAT npm test`.
+
+**Se o sandbox do agente impede o executor:** no Node, `spawn EPERM` significa que ele não pode criar subprocessos. Repita com `node --test --test-isolation=none` e os mesmos arquivos (em versões antigas, `--experimental-test-isolation=none`) e registre a diferença. Não é falha do projeto.
 
 ## 2. Esgote o que é local antes do relatório
 Leia cada script e classifique:
@@ -32,7 +36,7 @@ Todo NÃO VERIFICADO informa tipo, motivo e o que falta:
 |---|---|---|
 | `LOCAL` | Dava para verificar nesta sessão | Rodar a suíte unitária |
 | `TESTE` | Exige um teste que o projeto ainda não tem. AUDIT não cria arquivos; resolve-se em FIX ou BUILD | Evento repetido ou concorrente |
-| `AUTORIZACAO` | Falta permissão para rede, instalação ou banco de teste | `npm audit` |
+| `AUTORIZACAO` | Falta permissão para rede, instalação ou banco de teste. Inclui scanner não instalado | `npm audit`, Gitleaks ausente |
 | `AMBIENTE` | Depende de configuração ou sistema externo | Permissões reais do canal no Discord |
 | `REGISTRO` | Depende de documento ou pessoa | Data da última restauração de backup |
 

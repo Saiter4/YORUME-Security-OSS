@@ -46,7 +46,7 @@ O = obrigatório · R = recomendado · – = não se aplica. Use a maior exigên
 
 ### N/A não permitido
 
-Nestas classes a superfície sempre existe. Os demais controles aceitam N/A com justificativa e uma busca de zero ocorrências no código.
+Nestas classes a superfície sempre existe. Os demais controles aceitam N/A com justificativa e uma busca de zero ocorrências no projeto inteiro.
 
 | Classe | Controles |
 |---|---|
@@ -86,13 +86,29 @@ Opcional, em RELEASE. Copie [gate-report.json](../templates/gate-report.json) pa
 
 | Evidência | Campos | O validador |
 |---|---|---|
-| `arquivo` | `caminho`, `linha`, `trecho` | Reabre o arquivo versionado e compara |
+| `arquivo` | `caminho` relativo à raiz, `linha`, `trecho` (mínimo 8 caracteres) | Reabre o arquivo versionado e compara. Não segue links simbólicos |
 | `busca` | `padrao` (regex), `ocorrencias`, `caminhos` opcional | Repete a busca, sem diferenciar maiúsculas, e compara o total de linhas |
-| `comando` | `comando`, `exit_code`, `resultado`, `exit_esperado` opcional | Confere só o formato e o código |
-| `registro` | `origem`, `data`, `descricao` | Confere só o formato |
+| `comando` | `comando`, `exit_code`, `resultado`. Se o código correto não for zero: `exit_esperado` e `motivo_exit` | Confere só o formato e o código |
+| `registro` | `origem`, `data` (AAAA-MM-DD, não futura), `descricao` | Confere só o formato |
 
 - NÃO VERIFICADO leva `pendencia`: `tipo`, `motivo` e `falta`.
-- N/A leva `justificativa` e uma `busca` com zero ocorrências. Se o código tiver sinais contrários, explique em `sinais_descartados`.
-- Achado P0 a P2 confirmado leva `equivalentes`: `padrao`, `ocorrencias` e `classificacao`.
+- N/A leva `justificativa` e uma `busca` com zero ocorrências, sem `caminhos`. Escolha um padrão que encontraria a superfície se ela existisse. Se o código tiver sinais contrários, explique em `sinais_descartados`.
+- Achado P0 a P2 confirmado leva `equivalentes`: `padrao`, `ocorrencias` (ao menos o próprio achado) e `classificacao`. Para algo sem operação repetível, como uma configuração única, use `nao_se_aplica` com o motivo.
 - Achado corrigido leva `reteste` do tipo `comando`.
+- PASS exige `comando` nos controles cuja evidência inclui teste, scanner ou inspeção. Uma `busca` sozinha não sustenta PASS. `registro` sozinho vale em C14, C15, C18, C19, C21, C22, C24, C26 e C27.
+- A mesma evidência em mais de 5 controles é recusada: diga o que o teste provou em cada um.
+- `--limite` (padrão 120 s) interrompe buscas que não terminam.
+- Relatório da v1.2.x: não há conversão automática, porque as evidências antigas eram texto livre. Preencha um novo a partir do modelo.
+
+**O validador não julga relevância.** Um relatório falso, coerente e com evidências variadas ainda pode chegar a GO. Leia `nao_conferidas` e abra as evidências antes de aprovar.
+
+```json
+"C05": {"resultado": "PASS", "evidencia": [
+  {"tipo": "arquivo", "caminho": "src/notas.js", "linha": 14, "trecho": "where id = $1 and tenant_id = $2"},
+  {"tipo": "comando", "comando": "npm test", "exit_code": 0, "resultado": "usuário B recebe 404 ao ler, alterar e excluir nota de A; A continua com acesso"}]},
+"C12": {"resultado": "N/A", "justificativa": "o sistema não recebe webhooks", "evidencia": [
+  {"tipo": "busca", "padrao": "webhook|x-signature|hmac", "ocorrencias": 0}]},
+"C18": {"resultado": "NÃO VERIFICADO", "pendencia": {
+  "tipo": "REGISTRO", "motivo": "sem acesso ao histórico de backup", "falta": "data e resultado da última restauração"}}
+```
 - Não cite segredos em `trecho` ou `resultado`.

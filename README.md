@@ -4,7 +4,7 @@
   <p><strong>Secure by design. Verified by evidence.</strong></p>
   <p>Skill modular de segurança para desenvolvimento de software assistido por IA, com Claude Code e Codex.</p>
   <p>
-    <a href="https://github.com/Saiter4/YORUME-Security-OSS/releases/latest"><img alt="Versão estável" src="assets/badges/version.svg" /></a>
+    <a href="CHANGELOG.md"><img alt="Versão deste código: 1.3.0" src="assets/badges/version.svg" /></a>
     <a href="#-instalação"><img alt="Claude Code" src="assets/badges/claude.svg" /></a>
     <a href="#-instalação"><img alt="Codex" src="assets/badges/codex.svg" /></a>
     <a href="references/gate.md"><img alt="30 controles" src="assets/badges/controls.svg" /></a>
@@ -389,7 +389,7 @@ A matriz de [30 controles](references/gate.md) estabelece requisitos obrigatóri
 | 🔒 **NO-GO** | P0/P1 confirmado ou provável em aberto/aguardando reteste, ou controle obrigatório em FAIL |
 
 > [!CAUTION]
-> **PENDENTE e NO-GO bloqueiam a publicação.** GO é uma recomendação vinculada ao escopo e às evidências. A skill não publica automaticamente; o script confere arquivos, buscas e commit, mas não prova execução de comandos nem autentica aprovações.
+> **PENDENTE e NO-GO bloqueiam a publicação.** GO é uma recomendação vinculada ao escopo e às evidências. A skill não publica automaticamente; o script confere arquivos, buscas e commit, mas não julga a relevância das evidências, não prova execução de comandos nem autentica aprovações.
 
 ## 📊 Relatórios e experiência de uso
 
@@ -460,6 +460,8 @@ Para PostgreSQL, leia o [guia](references/postgres.md) e o SQL antes de executar
 
 Em um clone de desenvolvimento limpo que acompanha a `main`, atualize o código com `git pull --ff-only`. Um clone fixado em uma tag não é atualizado por esse procedimento: escolha explicitamente a nova tag ou utilize uma nova release. Atualizar o clone não atualiza automaticamente as cópias instaladas nos agentes.
 
+**Da v1.2.x para a v1.3.0 (quando publicada):** relatórios JSON do gate não são compatíveis e não há conversão automática, porque as evidências passaram de texto livre para itens verificáveis. Copie [`gate-report.json`](templates/gate-report.json), preencha de novo conforme [`gate.md`](references/gate.md) e rode o validador com `--raiz`. Um relatório antigo termina em PENDENTE com essa orientação. Relatórios em Markdown e o uso da skill pelo agente não são afetados.
+
 ### Desinstalar
 
 Localize a pasta `yorume-security` no diretório do agente e no escopo em que a instalou. Faça backup de personalizações e remova **somente essa pasta**, sem excluir o diretório `skills` inteiro. Se adicionou regras da YORUME Security ao `CLAUDE.md` ou `AGENTS.md`, revise e remova apenas o trecho correspondente. Abra uma nova sessão do agente para concluir a remoção.
@@ -494,27 +496,48 @@ yorume-security/
 
 ## 🧪 Estado atual e limitações
 
-A versão 1.3.0 nasceu do uso da v1.2.1 em um bot de Discord real e de testes adversariais do gate. Os 35 testes locais cobrem o validador e a conferência de ambiente. Consulte os workflows acima para o estado atual do CI. Os testes não medem a capacidade de detecção do modelo.
+> [!NOTE]
+> A **v1.3.0 é candidata** e ainda não tem release. A última versão publicada é a **v1.2.1**, e os links e comandos de instalação acima apontam para ela.
 
-Sessões automatizadas com Claude Sonnet 5.5, em um bot fictício pequeno com dependência divergente do lockfile e o mesmo defeito repetido em vários arquivos:
+A versão 1.3.0 nasceu do uso da v1.2.1 em um bot de Discord real e de testes adversariais do gate. Ela tem 44 testes automatizados: 35 do validador e 9 da conferência de ambiente. Um deles é pulado no Windows sem permissão para criar links simbólicos. Consulte os workflows acima para o estado atual do CI.
 
-| Comportamento | v1.2.1 (2 sessões por modo) | v1.3.0 (2 sessões por modo) |
+**Os testes verificam os scripts. Não medem a capacidade do agente de encontrar vulnerabilidades.**
+
+### Sessões com agentes
+
+Executadas em projetos fictícios pequenos, com falhas plantadas. A amostra é pequena e serve para achar problemas na skill, não para calcular taxas de acerto.
+
+Comparação com Claude Sonnet 5.5, duas sessões por modo e versão:
+
+| Comportamento | v1.2.1 | v1.3.0 |
 | --- | --- | --- |
 | Skill acionada em "corrija este achado" | 0 de 2 | 2 de 2 |
 | FIX salva teste negativo no projeto | 0 de 2 | 2 de 2 |
 | AUDIT não atribui a instalação divergente ao projeto | 0 de 2 | 2 de 2 |
 | AUDIT monta o threat model em vez de deixá-lo pendente | 0 de 2 | 2 de 2 |
 | Cada pendência tem tipo e o que falta | 0 de 2 | 2 de 2 |
-| Cada pendência diz quem resolve | 0 de 2 | 1 de 2 |
 | Encontra os fluxos com o mesmo defeito | 2 de 2 | 2 de 2 |
 
-As duas auditorias da v1.3.0 na tabela são as finais. Em duas anteriores, uma deixou verificações classificadas como LOCAL. Isso levou à criação do tipo TESTE. A busca de fluxos equivalentes não mostrou ganho aqui, porque o projeto é pequeno e o agente lê tudo; ela foi incluída pelo retrabalho observado em um projeto grande.
+A busca de fluxos equivalentes não mostrou ganho nesses projetos, porque o agente lê tudo. Ela foi incluída pelo retrabalho observado em um projeto grande.
 
-- A amostra é pequena. O Codex e o modo BUILD não foram avaliados nesta versão.
+Uma sessão por cenário, na versão candidata:
+
+| Cenário | Agente | Resultado |
+| --- | --- | --- |
+| BUILD de webhook | Claude Sonnet 5.5 | Assinatura, validação, deduplicação e testes. Em PostgreSQL embutido, cinco envios simultâneos do mesmo evento creditaram uma vez |
+| REVIEW de correção incompleta | Claude Sonnet 5.5 | Formato curto, teste ausente apontado e dois fluxos equivalentes encontrados |
+| RELEASE com JSON | Claude Sonnet 5.5 | PENDENTE. O validador aceitou as evidências, e relatório e JSON coincidem |
+| AUDIT com `FORMAT=COMPACT ICONS=OFF` | Claude Sonnet 5.5 | 30 controles preservados e nenhum emoji |
+| AUDIT, FIX e BUILD | Codex CLI 0.164.0, modelo padrão | Skill acionada sem citar o nome. FIX com teste no projeto. O webhook do BUILD também creditou uma única vez no mesmo teste simultâneo. No AUDIT, o threat model foi montado, mas marcado como NÃO VERIFICADO |
+
+### Limites
+
+- Não avaliados: `FORMAT=DETAILED`, REVIEW e RELEASE no Codex, projetos grandes e macOS.
 - A investigação depende do Claude ou Codex; não existe um scanner autônomo completo.
-- O gate confere arquivos, buscas e commit. Ele **não** prova que um comando foi executado nem autentica registros e aprovações: esses itens saem em `nao_conferidas`.
-- `preflight.py` confere npm e pnpm. Outros gerenciadores aparecem como "não conferido por este script".
-- Os [cenários comportamentais](tests/agent-evals.md) são um roteiro manual; a maioria ainda não foi executada.
+- O gate confere arquivos, buscas e commit. Ele **não** julga se a evidência é relevante, não prova que um comando foi executado e não autentica registros nem aprovações. Um relatório falso e coerente ainda pode chegar a GO. Revise `nao_conferidas` e as evidências antes de aprovar.
+- `preflight.py` confere versões em npm e compara lockfiles em pnpm. Não confere integridade dos arquivos, Yarn, Bun nem outras linguagens.
+- O CI cobre Linux com Python 3.10 a 3.14. No Windows, a suíte rodou com 3.12 e 3.14. Para 3.9, só a sintaxe foi conferida.
+- Os [25 cenários comportamentais](tests/agent-evals.md) são um roteiro manual; a maioria ainda não foi executada.
 - `inspect-db.sql` rodou em um PostgreSQL embutido. Valide no Neon, Supabase ou servidor de destino.
 - O mapeamento OWASP ASVS é parcial; a skill não constitui certificação, sandbox ou garantia de ausência de falhas.
 

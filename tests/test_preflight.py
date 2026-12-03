@@ -61,7 +61,36 @@ class PreflightTests(unittest.TestCase):
     def test_broken_files_do_not_crash(self):
         self.write('package.json', '{')
         self.write('package-lock.json', '[]')
-        self.assertEqual(self.state()['situacao'], 'lockfile não reconhecido')
+        self.assertIn('não reconhecido', self.state()['situacao'])
+        self.write('package-lock.json', '[' * 100_000)
+        self.assertIn('não reconhecido', self.state()['situacao'])
+        self.write('package-lock.json', {'lockfileVersion': 1, 'dependencies': {}})
+        self.assertIn('não reconhecido', self.state()['situacao'])
+        self.write('package.json', {'dependencies': [1, None], 'scripts': 'x'})
+        self.assertEqual(preflight.inspect(self.root, {})['scripts_para_ler'], [])
+
+    def test_transitive_and_workspaces(self):
+        self.write('package-lock.json', {'packages': {
+            'node_modules/a/node_modules/b': {'version': '1.0.0'},
+            'packages/app': {'version': '9.9.9'},
+            'node_modules/app': {'resolved': 'packages/app', 'link': True},
+            'packages/app/node_modules/c': {'version': '1.0.0'},
+            'node_modules/../../fora': {'version': '1.0.0'}}})
+        for rel in ('node_modules/a/node_modules/b', 'packages/app/node_modules/c'):
+            self.write(f'{rel}/package.json', {'version': '2.0.0'})
+        self.assertEqual(self.state()['diferencas'], ['a/node_modules/b: lockfile 1.0.0, instalado 2.0.0', 'packages/app/node_modules/c: lockfile 1.0.0, instalado 2.0.0'])
+
+    def test_shrinkwrap_and_missing_lockfile(self):
+        self.write('npm-shrinkwrap.json', {'packages': {'node_modules/mini-log': {'version': '3.0.0'}}})
+        self.write('node_modules/mini-log/package.json', {'version': '1.4.0'})
+        self.assertEqual(self.state()['diferencas'], ['mini-log: lockfile 3.0.0, instalado 1.4.0'])
+        for name in ('npm-shrinkwrap.json', 'package-lock.json'):
+            (self.root / name).unlink()
+        self.assertEqual(self.state()['situacao'], 'sem lockfile reconhecido')
+
+    def test_dependency_name_cannot_leave_the_project(self):
+        self.write('package.json', {'dependencies': {'../../fora': '1', 'C:/fora': '1', '/fora': '1'}})
+        self.assertNotIn('fora', str([p for p in preflight.sources(self.root)]))
 
     def test_cli_exit_codes(self):
         run = lambda path: subprocess.run([sys.executable, str(SCRIPT), str(path)], capture_output=True, text=True, encoding='utf-8')
@@ -69,7 +98,7 @@ class PreflightTests(unittest.TestCase):
         self.write('node_modules/mini-log/package.json', {'version': '2.0.1'})
         done = run(self.root)
         self.assertEqual(done.returncode, 1)
-        self.assertEqual(json.loads(done.stdout)['scripts_para_ler'], {'test': 'node --test'})
+        self.assertEqual(json.loads(done.stdout)['scripts_para_ler'], ['test'])
         self.assertEqual(run(self.root / 'inexistente').returncode, 2)
 
 
