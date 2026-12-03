@@ -8,9 +8,8 @@ A YORUME Security é uma skill modular de segurança para desenvolvimento assist
 
 | Versão | Suporte de segurança |
 | --- | --- |
-| 1.3.0 (candidata; passa a ser a estável quando publicada) | ✅ Recebe relatos e correções conforme disponibilidade |
-| 1.2.1 (última release publicada) | ✅ Até a publicação da 1.3.0 |
-| 1.2.0 e anteriores | ❌ Atualize para a versão estável atual |
+| 1.3.0 (versão estável atual) | ✅ Recebe relatos e correções conforme disponibilidade |
+| 1.2.1 e anteriores | ❌ Atualize para a versão estável atual |
 | Branches de desenvolvimento | ⚠️ Experimentais; sem garantia de suporte |
 
 Esta tabela deve ser atualizada pelo mantenedor a cada release. Não há SLA de atendimento nem promessa de correção em prazo fixo.

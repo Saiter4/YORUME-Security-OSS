@@ -18,8 +18,8 @@ Obrigado por ajudar a tornar o desenvolvimento assistido por IA mais seguro. Con
 5. Envie a branch ao seu fork e abra um pull request para `main`.
 
 ```bash
-git clone https://github.com/SEU-USUARIO/YORUME-Security.git
-cd YORUME-Security
+git clone https://github.com/SEU-USUARIO/YORUME-Security-OSS.git
+cd YORUME-Security-OSS
 git switch -c fix/minha-alteracao
 python -m unittest discover -s tests -v
 git diff
