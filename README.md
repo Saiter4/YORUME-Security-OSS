@@ -1,24 +1,29 @@
 <div align="center">
-  <img src="assets/yorume-security-banner.png" alt="YORUME Security — identidade visual roxa e branca" width="100%" />
+  <img src="assets/yorume-security-banner.png" alt="YORUME Security" width="100%" />
   <h1>YORUME Security</h1>
   <p><strong>Secure by design. Verified by evidence.</strong></p>
-  <p>Skill modular de segurança para desenvolvimento de software assistido por IA.</p>
+  <p>Skill modular de segurança para desenvolvimento de software assistido por IA, com Claude Code e Codex.</p>
   <p>
-    <img alt="versão: 1.2.1" src="assets/badges/version.svg" />
-    <img alt="agente: Claude Code" src="assets/badges/claude.svg" />
-    <img alt="agente: Codex" src="assets/badges/codex.svg" />
-    <img alt="controles: 30" src="assets/badges/controls.svg" />
-    <img alt="gate: Python 3.9+" src="assets/badges/python.svg" />
-    <img alt="testes locais: 23/23" src="assets/badges/tests.svg" />
+    <a href="https://github.com/Saiter4/YORUME-Security-OSS/releases/latest"><img alt="Versão estável" src="assets/badges/version.svg" /></a>
+    <a href="#-instalação"><img alt="Claude Code" src="assets/badges/claude.svg" /></a>
+    <a href="#-instalação"><img alt="Codex" src="assets/badges/codex.svg" /></a>
+    <a href="references/gate.md"><img alt="30 controles" src="assets/badges/controls.svg" /></a>
+    <a href="#-pré-requisitos"><img alt="Gate: Python 3.9+" src="assets/badges/python.svg" /></a>
   </p>
-  <p><sub>Resultado local do pacote distribuído; não é status de CI contínuo.</sub></p>
+  <p>
+    <a href="https://github.com/Saiter4/YORUME-Security-OSS/actions/workflows/security-gate.yml"><img alt="Security Gate Tests" src="https://github.com/Saiter4/YORUME-Security-OSS/actions/workflows/security-gate.yml/badge.svg?branch=main" /></a>
+    <a href="https://github.com/Saiter4/YORUME-Security-OSS/actions/workflows/secret-scanning.yml"><img alt="Secret Scanning" src="https://github.com/Saiter4/YORUME-Security-OSS/actions/workflows/secret-scanning.yml/badge.svg?branch=main" /></a>
+    <a href="https://github.com/Saiter4/YORUME-Security-OSS/actions/workflows/static-analysis.yml"><img alt="Static Security Analysis" src="https://github.com/Saiter4/YORUME-Security-OSS/actions/workflows/static-analysis.yml/badge.svg?branch=main" /></a>
+  </p>
+  <p><a href="LICENSE">Apache License 2.0</a> · <a href="https://github.com/Saiter4/YORUME-Security-OSS/releases/latest">Download da versão estável</a> · <a href="CHANGELOG.md">Changelog</a></p>
   <p>
     <a href="#-instalação">Instalação</a> ·
     <a href="#-início-rápido">Início rápido</a> ·
     <a href="#-cobertura-de-segurança">Cobertura</a> ·
     <a href="#-security-gate">Security Gate</a> ·
-    <a href="CHANGELOG.md">Changelog</a>
+    <a href="#-contribuições">Contribuições</a>
   </p>
+  <p><sub>Os badges de CI indicam o estado dos workflows na main; não certificam a segurança da skill nem de projetos analisados.</sub></p>
 </div>
 
 ---
@@ -45,17 +50,191 @@ Em vez de tratar segurança como uma revisão superficial no fim do desenvolvime
 - **Operação restrita:** prioriza ambientes isolados e não autoriza instalação, rede, acesso ao banco ou publicação automaticamente.
 - **Apresentação consistente:** relatórios legíveis com ícones, criticidade, cobertura, limitações e próximos passos, sem alterar os dados usados pelas automações.
 
+## 📋 Pré-requisitos
+
+| Requisito | Quando é necessário |
+| --- | --- |
+| Claude Code ou Codex | Para utilizar a skill no ambiente em que o agente executa |
+| Git | Apenas para clonar o código-fonte ou contribuir |
+| Python 3.9+ | Para executar o validador local e os testes do Security Gate; a matriz atual do CI cobre Python 3.10 a 3.14 |
+| Scanners externos | Opcionais; devem ser instalados e autorizados separadamente |
+| PostgreSQL e cliente SQL | Somente para inspeções de banco de dados autorizadas |
+
+A instalação manual da skill não exige `npm install`, `pip install`, GitHub CLI nem cadastro de novas chaves de API. O agente precisa estar configurado e autorizado a executar no ambiente escolhido. A skill não altera as políticas de sandbox nem concede permissões adicionais ao agente.
+
 ## 📦 Instalação
 
-Baixe ou clone o repositório e copie **a pasta inteira** `yorume-security` para o diretório de skills do agente. Não copie apenas o `SKILL.md`: ele referencia os demais arquivos.
+Escolha a forma de obter a skill. Para uso cotidiano, recomendamos a release estável, com versão fixa e checksum publicado.
 
-| Agente | No projeto | No perfil do usuário |
+### 1. Obter a skill
+
+| Método | Indicado para | Acesso |
+| --- | --- | --- |
+| Release estável | Instalação e uso | [Baixar ZIP v1.2.1](https://github.com/Saiter4/YORUME-Security-OSS/releases/download/v1.2.1/YORUME-Security-v1.2.1.zip) |
+| Checksum | Verificar a integridade do ZIP | [SHA256SUMS.txt](https://github.com/Saiter4/YORUME-Security-OSS/releases/download/v1.2.1/SHA256SUMS.txt) |
+| Releases | Consultar versões disponíveis | [Última versão](https://github.com/Saiter4/YORUME-Security-OSS/releases/latest) · [Histórico](https://github.com/Saiter4/YORUME-Security-OSS/releases) |
+| Git clone | Desenvolvimento, contribuição ou instalação a partir do código-fonte | [Código-fonte](https://github.com/Saiter4/YORUME-Security-OSS) |
+
+<details open>
+<summary><strong>Opção A — Baixar a release (recomendado)</strong></summary>
+
+1. Baixe o ZIP e o `SHA256SUMS.txt` da mesma release.
+2. Salve ambos na mesma pasta, mantendo os nomes originais.
+3. Siga a [verificação SHA-256](#-verificação-de-integridade) antes de extrair o pacote.
+4. Extraia o ZIP para uma pasta nova. O pacote oficial contém uma pasta `yorume-security/`.
+5. Prossiga para o passo **2. Escolher o agente e o escopo**.
+
+Para extrair pelo terminal, abra a pasta onde os arquivos foram baixados.
+
+**Windows (PowerShell):**
+
+```powershell
+Expand-Archive -LiteralPath './YORUME-Security-v1.2.1.zip' -DestinationPath './yorume-security-dist'
+```
+
+**Linux / macOS:**
+
+```bash
+unzip YORUME-Security-v1.2.1.zip -d yorume-security-dist
+```
+
+Use uma pasta de destino que ainda não exista, especialmente ao atualizar a skill. O caminho resultante é `yorume-security-dist/yorume-security/SKILL.md`.
+
+</details>
+
+<details>
+<summary><strong>Opção B — Clonar com Git</strong></summary>
+
+Para obter a versão estável fixada pela tag:
+
+```bash
+git clone --branch v1.2.1 --depth 1 https://github.com/Saiter4/YORUME-Security-OSS.git yorume-security-source
+```
+
+Para acompanhar o desenvolvimento na `main` ou contribuir, use este comando **em vez do anterior**:
+
+```bash
+git clone https://github.com/Saiter4/YORUME-Security-OSS.git yorume-security-source
+```
+
+A `main` pode conter mudanças que ainda não fazem parte de uma release. Para contribuir, consulte [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Se o objetivo do clone for instalar a skill, exporte os arquivos versionados para não copiar o diretório `.git` junto com ela. Execute na pasta que contém `yorume-security-source/`, sem entrar no clone:
+
+```bash
+git -C yorume-security-source archive --format=zip --prefix=yorume-security/ --output=../yorume-security-source.zip HEAD
+```
+
+Extraia o arquivo gerado em uma pasta nova chamada `yorume-security-dist`:
+
+**Windows (PowerShell):**
+
+```powershell
+Expand-Archive -LiteralPath './yorume-security-source.zip' -DestinationPath './yorume-security-dist'
+```
+
+**Linux / macOS:**
+
+```bash
+unzip yorume-security-source.zip -d yorume-security-dist
+```
+
+O ZIP criado localmente não é o artefato oficial da release; seu hash não deve ser comparado com o `SHA256SUMS.txt` publicado. Se precisar do pacote oficial verificável por checksum, utilize a opção A.
+
+</details>
+
+### 2. Escolher o agente e o escopo
+
+Copie **a pasta inteira** `yorume-security` para o diretório de skills do agente. Não copie apenas o `SKILL.md`, pois ele depende de referências, scripts e templates.
+
+| Agente | Projeto atual (na raiz do projeto) | Perfil do usuário (todos os projetos) |
 | --- | --- | --- |
 | Claude Code | `.claude/skills/yorume-security/` | `~/.claude/skills/yorume-security/` |
 | Codex | `.agents/skills/yorume-security/` | `~/.agents/skills/yorume-security/` |
 
+`~` representa a pasta pessoal do usuário no ambiente onde o agente executa. Se utilizar WSL, contêiner ou ambiente remoto, instale no sistema de arquivos acessível ao agente, não necessariamente no Windows host.
+
+- **Projeto:** recomendado para equipes que desejam versionar a skill junto com o código.
+- **Perfil do usuário:** recomendado para quem utiliza a skill em vários projetos pessoais.
+
+### 3. Instalar
+
+Você pode copiar a pasta manualmente pelos arquivos do sistema, ou utilizar os comandos abaixo. Nos exemplos de terminal, execute a partir da pasta que contém `yorume-security-dist/`. Escolha **um** agente e **um** escopo.
+
 <details>
-<summary><strong>Ver estrutura de instalação</strong></summary>
+<summary><strong>Windows — PowerShell</strong></summary>
+
+```powershell
+$source = (Resolve-Path './yorume-security-dist/yorume-security' -ErrorAction Stop).Path
+
+# Escolha o agente:
+$agentDir = '.claude/skills'      # Claude Code
+# $agentDir = '.agents/skills'  # Codex (descomente esta linha para usar)
+
+# Instalação no perfil do usuário:
+$base = $HOME
+# Para instalar em um projeto, substitua $base pelo caminho real da raiz:
+# $base = 'C:/caminho/meu-projeto'
+
+$target = Join-Path (Join-Path $base $agentDir) 'yorume-security'
+
+if (-not (Test-Path -LiteralPath (Join-Path $source 'SKILL.md') -PathType Leaf)) {
+    throw 'SKILL.md nao encontrado na origem.'
+}
+if (Test-Path -LiteralPath $target) {
+    throw 'A skill ja existe no destino. Consulte a secao de atualizacao.'
+}
+if (-not (Test-Path -LiteralPath $base -PathType Container)) {
+    throw 'A pasta de destino base nao existe.'
+}
+
+New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
+Copy-Item -LiteralPath $source -Destination $target -Recurse -ErrorAction Stop
+Test-Path -LiteralPath (Join-Path $target 'SKILL.md') -PathType Leaf
+```
+
+O resultado esperado do último comando é `True`.
+
+</details>
+
+<details>
+<summary><strong>Linux / macOS — Bash ou Zsh</strong></summary>
+
+```bash
+(
+  set -eu
+  source_dir="$PWD/yorume-security-dist/yorume-security"
+
+  # Escolha o agente:
+  agent_dir='.claude/skills'      # Claude Code
+  # agent_dir='.agents/skills'  # Codex (descomente para usar)
+
+  # Instalação no perfil do usuário:
+  base="$HOME"
+  # Para instalar em um projeto, informe o caminho real da raiz:
+  # base='/caminho/meu-projeto'
+
+  target="$base/$agent_dir/yorume-security"
+  test -f "$source_dir/SKILL.md" || { echo 'SKILL.md não encontrado.'; exit 1; }
+  test -d "$base" || { echo 'A pasta base não existe.'; exit 1; }
+  if [ -e "$target" ] || [ -L "$target" ]; then
+    echo 'A skill já existe. Consulte a seção de atualização.'
+    exit 1
+  fi
+
+  mkdir -p "$(dirname "$target")"
+  cp -R "$source_dir" "$target"
+  test -f "$target/SKILL.md"
+  printf 'Skill instalada em: %s\n' "$target"
+)
+```
+
+</details>
+
+Os exemplos não sobrescrevem uma instalação já existente. Se a cópia falhar, confira o destino antes de tentar novamente.
+
+<details>
+<summary><strong>Estrutura esperada (instalação por projeto)</strong></summary>
 
 ```text
 meu-projeto/
@@ -65,17 +244,61 @@ meu-projeto/
 │           ├── SKILL.md
 │           ├── references/
 │           ├── scripts/
-│           └── templates/
+│           ├── templates/
+│           └── tests/
 └── CLAUDE.md
 ```
 
-Para Codex, use `.agents/skills/yorume-security/` e `AGENTS.md` na raiz do projeto. Preserve também os demais arquivos do pacote, incluindo testes e documentação.
+No Codex, substitua `.claude/` por `.agents/` e utilize `AGENTS.md` na raiz do projeto. A árvore é ilustrativa; preserve também os demais arquivos da distribuição.
 
 </details>
 
-Reinicie a sessão e confirme que a skill foi descoberta. Mescle as regras permanentes de [`CLAUDE.md`](templates/CLAUDE.md) ou [`AGENTS.md`](templates/AGENTS.md) ao arquivo existente do projeto, sem sobrescrever suas instruções. Configure permissões e sandbox do agente separadamente.
+### 4. Ativar e confirmar
 
-O uso das instruções da skill não exige uma instalação adicional de ferramentas. O validador local requer Python 3.9+; scanners externos e o acesso ao PostgreSQL são opcionais e exigem ambiente e permissões adequados.
+1. Abra uma nova sessão do agente na raiz do projeto que deseja revisar.
+2. Verifique se `yorume-security` aparece na lista de skills, quando a interface oferecer essa opção.
+3. Invoque a skill conforme o [início rápido](#-início-rápido).
+4. Opcionalmente, revise e mescle as regras dos templates [`CLAUDE.md`](templates/CLAUDE.md) ou [`AGENTS.md`](templates/AGENTS.md) com as instruções existentes do projeto. Não sobrescreva arquivos de configuração ou regras locais.
+
+Referência de instalação manual dos agentes: [Claude Code Skills](https://code.claude.com/docs/en/skills) e [OpenAI CLI — Installation](https://developers.openai.com/api/reference/cli).
+
+## 🔏 Verificação de integridade
+
+O pacote oficial da release acompanha um manifesto `SHA256SUMS.txt`. Antes de extrair, compare o hash calculado do ZIP com o publicado pelo mantenedor. Execute os comandos na pasta que contém os dois arquivos.
+
+**Windows — PowerShell:**
+
+```powershell
+$zip = 'YORUME-Security-v1.2.1.zip'
+$expected = ((Get-Content -LiteralPath './SHA256SUMS.txt' -ErrorAction Stop | Select-Object -First 1) -split '\s+')[0]
+$actual = (Get-FileHash -LiteralPath $zip -Algorithm SHA256 -ErrorAction Stop).Hash
+
+if ($expected -match '^[a-fA-F0-9]{64}$' -and $actual -eq $expected) {
+    Write-Host 'OK - SHA-256 corresponde' -ForegroundColor Green
+} else {
+    throw 'Checksum divergente ou invalido. Nao instale o pacote.'
+}
+```
+
+**Linux:**
+
+```bash
+sha256sum -c SHA256SUMS.txt
+```
+
+**macOS:**
+
+```bash
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+SHA-256 publicado para **v1.2.1**:
+
+```text
+80bbd0160a699b269fe694c7668449be28cca8cb3f65f2657b4dff9272109058
+```
+
+Se houver divergência, não instale o arquivo. Baixe novamente o pacote e o manifesto diretamente da release oficial. O checksum verifica a correspondência dos bytes; não comprova sozinho a autoria nem a segurança do conteúdo. Consulte também a informação de imutabilidade e a attestation quando disponível na página da release.
 
 ## ⚡ Início rápido
 
@@ -216,6 +439,36 @@ Códigos de saída: `0` = GO declaratório; `2` = PENDENTE/entrada inválida; `3
 
 Para PostgreSQL, leia o [guia](references/postgres.md) e o SQL antes de executar. A revisão tem como alvo PostgreSQL 15+; valide compatibilidade na versão instalada e use ambiente descartável autorizado, sem dados reais, com papel de runtime adequado e testes de isolamento. Não exponha credenciais na linha de comando.
 
+## 🔄 Atualização e desinstalação
+
+### Atualizar a instalação
+
+1. Consulte as [releases oficiais](https://github.com/Saiter4/YORUME-Security-OSS/releases) e o [CHANGELOG](CHANGELOG.md).
+2. Baixe a nova versão e seu checksum correspondente; verifique o hash conforme a seção anterior, usando o nome do novo ZIP.
+3. Identifique a instalação atual pelo agente e escopo usados. Faça backup da pasta `yorume-security` e de quaisquer personalizações. Guarde o backup **fora** dos diretórios de descoberta de skills.
+4. Remova a pasta antiga do diretório de skills, ou mova-a para o backup, e instale a nova versão pelo procedimento de instalação. Não mescle versões automaticamente.
+5. Abra uma nova sessão e confirme a versão e o funcionamento. Se houver problema, restaure o backup.
+
+Em um clone de desenvolvimento limpo que acompanha a `main`, atualize o código com `git pull --ff-only`. Um clone fixado em uma tag não é atualizado por esse procedimento: escolha explicitamente a nova tag ou utilize uma nova release. Atualizar o clone não atualiza automaticamente as cópias instaladas nos agentes.
+
+### Desinstalar
+
+Localize a pasta `yorume-security` no diretório do agente e no escopo em que a instalou. Faça backup de personalizações e remova **somente essa pasta**, sem excluir o diretório `skills` inteiro. Se adicionou regras da YORUME Security ao `CLAUDE.md` ou `AGENTS.md`, revise e remova apenas o trecho correspondente. Abra uma nova sessão do agente para concluir a remoção.
+
+## ❓ Solução de problemas
+
+| Problema | O que conferir |
+| --- | --- |
+| A skill não aparece | Caminho, nome da pasta `yorume-security`, presença de `SKILL.md`, escopo e ambiente do agente; abra uma nova sessão. |
+| Arquivos de referência não encontrados | Confira se o pacote inteiro foi copiado, sem uma pasta `yorume-security` duplicada no caminho. |
+| A invocação não funciona | Consulte a lista de skills do agente ou mencione `yorume-security` explicitamente no pedido. |
+| Python não encontrado | Instale/configure Python 3.9+ se desejar executar o gate; no Windows, `py -3` pode estar disponível. |
+| Checksum inválido | Baixe novamente o ZIP e o manifesto da mesma release. Não instale arquivos divergentes. |
+| Scanner externo indisponível | Registre a verificação como NÃO VERIFICADA; instale ou execute ferramentas apenas com autorização. |
+| Gate retorna PENDENTE ou NO-GO | Revise evidências e controles; não desative verificações para obter aprovação. |
+
+Para problemas reproduzíveis da skill, abra uma [issue](https://github.com/Saiter4/YORUME-Security-OSS/issues/new/choose). Para vulnerabilidades, siga o canal privado descrito em [SECURITY.md](SECURITY.md).
+
 ## 📁 Estrutura do repositório
 
 ```text
@@ -232,7 +485,7 @@ yorume-security/
 
 ## 🧪 Estado atual e limitações
 
-A versão 1.2.1 inclui o protocolo modular, os scripts auxiliares e os formatos de saída. Na montagem deste pacote, os 23 testes locais do gate passaram. A suíte local testa a lógica do gate; não mede a capacidade de detecção de vulnerabilidades do modelo.
+A versão 1.2.1 inclui o protocolo modular, os scripts auxiliares e os formatos de saída. Na montagem deste pacote, os 23 testes locais do gate passaram; consulte os workflows acima para o estado atual do CI. A suíte local testa a lógica do gate; não mede a capacidade de detecção de vulnerabilidades do modelo.
 
 - A investigação contextual depende do Claude ou Codex; não existe um scanner autônomo completo.
 - O gate não autentica evidências e pode aceitar declarações textuais incorretas ou N/A insuficientemente justificados.
@@ -252,26 +505,21 @@ A versão 1.2.1 inclui o protocolo modular, os scripts auxiliares e os formatos 
 
 Os itens do roadmap são propostas, não capacidades implementadas na versão atual.
 
-## 🎨 Identidade visual
+## 🤝 Contribuições
 
-<details>
-<summary><strong>Ver ícone e arquivos da marca</strong></summary>
+Contribuições são bem-vindas, incluindo correções, documentação, testes, novos cenários de avaliação e melhorias de controles. Antes de começar, leia [CONTRIBUTING.md](CONTRIBUTING.md).
 
-<br />
-<p align="center"><img src="assets/yorume-security-icon.png" alt="Símbolo Sentinel da YORUME Security: estrela roxa entre quatro cantos brancos" width="128" /></p>
+Para mudanças comuns, crie um fork, trabalhe em uma branch dedicada, revise o diff, execute os testes aplicáveis e abra um Pull Request para a `main`. Mantenha o escopo mínimo e documente evidências e limitações. A aprovação de testes não substitui revisão humana nem constitui certificação de segurança.
 
-| Recurso | Uso |
-| --- | --- |
-| [Banner](assets/yorume-security-banner.png) | Cabeçalho do README e documentação |
-| [Ícone PNG](assets/yorume-security-icon.png) | Avatar, GitBook e interfaces |
-| [Ícone 192 × 192](assets/yorume-security-icon-192.png) | Interfaces compactas |
-| [Favicon](assets/favicon.ico) | Abas de navegador, com múltiplos tamanhos |
-| [Social preview](assets/social-preview.png) | Imagem de compartilhamento para o GitHub (1280 × 640) |
-| [Badges locais](assets/badges/) | Indicadores estáticos, sem serviço externo |
+- [Reportar um bug ou sugerir melhoria](https://github.com/Saiter4/YORUME-Security-OSS/issues/new/choose)
+- [Pull Requests](https://github.com/Saiter4/YORUME-Security-OSS/pulls)
+- [Histórico de mudanças](CHANGELOG.md)
 
-Para a imagem social do repositório, envie `assets/social-preview.png` em **Settings → Social preview**. O GitHub não aplica automaticamente essa imagem só porque ela está no repositório.
+## 🛡️ Reporte de vulnerabilidades
 
-</details>
+Consulte a [política de segurança](SECURITY.md) e utilize [Security → Advisories](https://github.com/Saiter4/YORUME-Security-OSS/security/advisories) para reportar vulnerabilidades em privado quando o canal estiver habilitado.
+
+Não envie tokens, dados reais de usuários, credenciais ou detalhes exploráveis de vulnerabilidades em issues, PRs ou discussões públicas. Se o canal privado ainda não estiver disponível, siga a orientação do `SECURITY.md`.
 
 ## 📚 Referências e documentação
 
@@ -280,6 +528,11 @@ Para a imagem social do repositório, envie `assets/social-preview.png` em **Set
 - [Agent Skills](https://agentskills.io/) · [Claude Code Skills](https://code.claude.com/docs/en/skills) · [OpenAI CLI](https://developers.openai.com/api/reference/cli)
 
 O portal de documentação no GitBook é planejado; nenhum endereço público é anunciado aqui até sua publicação.
+
+
+## ⚖️ Licença
+
+Distribuído sob a [Apache License 2.0](LICENSE). Consulte o texto da licença para condições de uso, modificação e redistribuição.
 
 ---
 
