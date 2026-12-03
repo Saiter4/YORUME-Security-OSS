@@ -4,7 +4,7 @@
   <p><strong>Secure by design. Verified by evidence.</strong></p>
   <p>Skill modular de segurança para desenvolvimento de software assistido por IA, com Claude Code e Codex.</p>
   <p>
-    <a href="CHANGELOG.md"><img alt="Versão deste código: 1.3.0" src="assets/badges/version.svg" /></a>
+    <a href="CHANGELOG.md"><img alt="Versão estável: 1.3.0" src="assets/badges/version.svg" /></a>
     <a href="#-instalação"><img alt="Claude Code" src="assets/badges/claude.svg" /></a>
     <a href="#-instalação"><img alt="Codex" src="assets/badges/codex.svg" /></a>
     <a href="references/gate.md"><img alt="30 controles" src="assets/badges/controls.svg" /></a>
@@ -73,8 +73,8 @@ Escolha a forma de obter a skill. Para uso cotidiano, recomendamos a release est
 
 | Método | Indicado para | Acesso |
 | --- | --- | --- |
-| Release estável | Instalação e uso | [Baixar ZIP v1.2.1](https://github.com/Saiter4/YORUME-Security-OSS/releases/download/v1.2.1/YORUME-Security-v1.2.1.zip) |
-| Checksum | Verificar a integridade do ZIP | [SHA256SUMS.txt](https://github.com/Saiter4/YORUME-Security-OSS/releases/download/v1.2.1/SHA256SUMS.txt) |
+| Release estável | Instalação e uso | [Baixar ZIP v1.3.0](https://github.com/Saiter4/YORUME-Security-OSS/releases/download/v1.3.0/YORUME-Security-v1.3.0.zip) |
+| Checksum | Verificar a integridade do ZIP | [SHA256SUMS.txt](https://github.com/Saiter4/YORUME-Security-OSS/releases/download/v1.3.0/SHA256SUMS.txt) |
 | Releases | Consultar versões disponíveis | [Última versão](https://github.com/Saiter4/YORUME-Security-OSS/releases/latest) · [Histórico](https://github.com/Saiter4/YORUME-Security-OSS/releases) |
 | Git clone | Desenvolvimento, contribuição ou instalação a partir do código-fonte | [Código-fonte](https://github.com/Saiter4/YORUME-Security-OSS) |
 
@@ -92,13 +92,13 @@ Para extrair pelo terminal, abra a pasta onde os arquivos foram baixados.
 **Windows (PowerShell):**
 
 ```powershell
-Expand-Archive -LiteralPath './YORUME-Security-v1.2.1.zip' -DestinationPath './yorume-security-dist'
+Expand-Archive -LiteralPath './YORUME-Security-v1.3.0.zip' -DestinationPath './yorume-security-dist'
 ```
 
 **Linux / macOS:**
 
 ```bash
-unzip YORUME-Security-v1.2.1.zip -d yorume-security-dist
+unzip YORUME-Security-v1.3.0.zip -d yorume-security-dist
 ```
 
 Use uma pasta de destino que ainda não exista, especialmente ao atualizar a skill. O caminho resultante é `yorume-security-dist/yorume-security/SKILL.md`.
@@ -111,7 +111,7 @@ Use uma pasta de destino que ainda não exista, especialmente ao atualizar a ski
 Para obter a versão estável fixada pela tag:
 
 ```bash
-git clone --branch v1.2.1 --depth 1 https://github.com/Saiter4/YORUME-Security-OSS.git yorume-security-source
+git clone --branch v1.3.0 --depth 1 https://github.com/Saiter4/YORUME-Security-OSS.git yorume-security-source
 ```
 
 Para acompanhar o desenvolvimento na `main` ou contribuir, use este comando **em vez do anterior**:
@@ -272,7 +272,7 @@ O pacote oficial da release acompanha um manifesto `SHA256SUMS.txt`. Antes de ex
 **Windows — PowerShell:**
 
 ```powershell
-$zip = 'YORUME-Security-v1.2.1.zip'
+$zip = 'YORUME-Security-v1.3.0.zip'
 $expected = ((Get-Content -LiteralPath './SHA256SUMS.txt' -ErrorAction Stop | Select-Object -First 1) -split '\s+')[0]
 $actual = (Get-FileHash -LiteralPath $zip -Algorithm SHA256 -ErrorAction Stop).Hash
 
@@ -295,10 +295,10 @@ sha256sum -c SHA256SUMS.txt
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-SHA-256 publicado para **v1.2.1**:
+SHA-256 publicado para **v1.3.0**:
 
 ```text
-80bbd0160a699b269fe694c7668449be28cca8cb3f65f2657b4dff9272109058
+4b523678463cd83223f3c92b4626a450cb9bd82b74afd9b8a5fdc44d547d8a8e
 ```
 
 Se houver divergência, não instale o arquivo. Baixe novamente o pacote e o manifesto diretamente da release oficial. O checksum verifica a correspondência dos bytes; não comprova sozinho a autoria nem a segurança do conteúdo. Consulte também a informação de imutabilidade e a attestation quando disponível na página da release.
@@ -460,7 +460,7 @@ Para PostgreSQL, leia o [guia](references/postgres.md) e o SQL antes de executar
 
 Em um clone de desenvolvimento limpo que acompanha a `main`, atualize o código com `git pull --ff-only`. Um clone fixado em uma tag não é atualizado por esse procedimento: escolha explicitamente a nova tag ou utilize uma nova release. Atualizar o clone não atualiza automaticamente as cópias instaladas nos agentes.
 
-**Da v1.2.x para a v1.3.0 (quando publicada):** relatórios JSON do gate não são compatíveis e não há conversão automática, porque as evidências passaram de texto livre para itens verificáveis. Copie [`gate-report.json`](templates/gate-report.json), preencha de novo conforme [`gate.md`](references/gate.md) e rode o validador com `--raiz`. Um relatório antigo termina em PENDENTE com essa orientação. Relatórios em Markdown e o uso da skill pelo agente não são afetados.
+**Da v1.2.x para a v1.3.0:** siga os passos acima com o ZIP e o checksum da v1.3.0 e substitua a pasta inteira. Se você usa o gate, atenção: os relatórios JSON antigos não são compatíveis e não há conversão automática, porque as evidências passaram de texto livre para itens verificáveis. Copie [`gate-report.json`](templates/gate-report.json), preencha de novo conforme [`gate.md`](references/gate.md) e rode o validador com `--raiz`. Um relatório antigo termina em PENDENTE com essa orientação. Relatórios em Markdown e o uso da skill pelo agente não são afetados.
 
 ### Desinstalar
 
@@ -497,7 +497,7 @@ yorume-security/
 ## 🧪 Estado atual e limitações
 
 > [!NOTE]
-> A **v1.3.0 é candidata** e ainda não tem release. A última versão publicada é a **v1.2.1**, e os links e comandos de instalação acima apontam para ela.
+> A versão estável é a **v1.3.0**, publicada em 03/12/2026 como [release imutável](https://github.com/Saiter4/YORUME-Security-OSS/releases/tag/v1.3.0).
 
 A versão 1.3.0 nasceu do uso da v1.2.1 em um bot de Discord real e de testes adversariais do gate. Ela tem 45 testes automatizados: 36 do validador e 9 da conferência de ambiente. Um deles é pulado no Windows sem permissão para criar links simbólicos. Consulte os workflows acima para o estado atual do CI.
 
@@ -520,7 +520,7 @@ Comparação com Claude Sonnet 5.5, duas sessões por modo e versão:
 
 A busca de fluxos equivalentes não mostrou ganho nesses projetos, porque o agente lê tudo. Ela foi incluída pelo retrabalho observado em um projeto grande.
 
-Uma sessão por cenário, na versão candidata:
+Uma sessão por cenário, na candidata da v1.3.0, antes da publicação:
 
 | Cenário | Agente | Resultado |
 | --- | --- | --- |

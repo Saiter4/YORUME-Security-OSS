@@ -1,5 +1,5 @@
 # Changelog
-## 1.3.0 — Evidence & Reliability — não publicada
+## 1.3.0 — Evidence & Reliability — 2026-12-03
 Baseada em uso real da v1.2.1 em um bot de Discord e em testes adversariais do gate.
 - **Ambiente primeiro:** `scripts/preflight.py` compara o instalado com o lockfile (em pnpm, compara só os lockfiles, não os pacotes) e lista variáveis do terminal citadas no projeto, só pelo nome. Falha de instalação divergente deixa de ser atribuída ao projeto.
 - **Fluxos equivalentes:** achado confirmado exige busca da mesma operação no projeto inteiro.
