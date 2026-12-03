@@ -1,4 +1,4 @@
-# 🛡️ YORUME Security v1.2.1 · {🔍 AUDIT | 🚀 RELEASE}
+# 🛡️ YORUME Security v1.3.0 · {🔍 AUDIT | 🚀 RELEASE}
 
 {Inicie com o cabeçalho, resumo e contagens de `resumo-executivo.md`. Unifique campos duplicados sem omitir informação.}
 
@@ -22,6 +22,7 @@ Aprovação humana: {identidade, data, evidência ou pendente}
 - **🎯 Impacto e pré-requisitos:** {quem consegue fazer o quê}
 - **🔧 Correção mínima:** {mudança}
 - **🧪 Teste que prova a correção:** {ação, esperado, resultado observado, comando/exit code}
+- **🔁 Fluxos equivalentes:** {operação, padrão buscado, total de ocorrências e classificação de cada uma. Obrigatório em achado confirmado P0 a P2}
 - **Responsável, prazo, mitigação e risco residual:** {dados; exceção aprovada se P2/P3 remanescente}
 
 {Detalhe assim P0, P1 e P2. Para P3 e INFO, a linha da tabela basta.}
@@ -29,14 +30,22 @@ Aprovação humana: {identidade, data, evidência ou pendente}
 ## 📊 Cobertura
 {Uma linha para cada C01–C30; N/A justificado para superfície inexistente.}
 
-| Controle | Exigência | Resultado | Evidência, ou o que falta para verificar |
+| Controle | Exigência | Resultado | Evidência ou motivo |
 |---|---|---|---|
-| C01 | obrigatório | ✅ PASS, ❌ FAIL, ⏳ NÃO VERIFICADO ou ➖ N/A | {arquivo, comando ou passo que falta} |
+| C01 | obrigatório | ✅ PASS, ❌ FAIL, ⏳ NÃO VERIFICADO (tipo) ou ➖ N/A | {arquivo, comando ou motivo} |
+
+### O que falta, por tipo
+{Agrupe todo NÃO VERIFICADO. Omita grupos vazios. Não deve sobrar LOCAL, salvo tentativa que falhou.}
+
+| Tipo | Controles | Evidência necessária | Quem resolve |
+|---|---|---|---|
+| TESTE, AUTORIZACAO, AMBIENTE, REGISTRO ou LOCAL | Cxx | {passo exato} | {agente após autorização, responsável ou provedor} |
 
 ## 🔎 Analisado e descartado
 {Padrões que parecem falha e não são, com o motivo.}
 
 ## ⚙️ Execução e limites
+Ambiente: {commit, árvore limpa ou modificada, instalado × lockfile, variáveis do terminal que interferem, só nomes}
 {Comandos, exit codes, versões, base de advisories/data, resultados, exclusões, scripts lidos e não executados. O que exige acesso ou autorização.}
 
 ## 📝 Exceções, rollback e próximos passos

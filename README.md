@@ -4,7 +4,7 @@
   <p><strong>Secure by design. Verified by evidence.</strong></p>
   <p>Skill modular de segurança para desenvolvimento de software assistido por IA, com Claude Code e Codex.</p>
   <p>
-    <a href="https://github.com/Saiter4/YORUME-Security-OSS/releases/latest"><img alt="Versão estável" src="assets/badges/version.svg" /></a>
+    <a href="CHANGELOG.md"><img alt="Versão deste código: 1.3.0" src="assets/badges/version.svg" /></a>
     <a href="#-instalação"><img alt="Claude Code" src="assets/badges/claude.svg" /></a>
     <a href="#-instalação"><img alt="Codex" src="assets/badges/codex.svg" /></a>
     <a href="references/gate.md"><img alt="30 controles" src="assets/badges/controls.svg" /></a>
@@ -37,14 +37,17 @@ Em vez de tratar segurança como uma revisão superficial no fim do desenvolvime
 > [!IMPORTANT]
 > Código que funciona não é necessariamente código seguro. A ausência de alertas não comprova a ausência de vulnerabilidades. Uma verificação não executada deve permanecer **NÃO VERIFICADA**.
 
-| **30** controles de segurança | **4** modos de operação | **17** referências modulares | **19** cenários de avaliação |
+| **30** controles de segurança | **5** modos de operação | **19** referências modulares | **25** cenários de avaliação |
 | :---: | :---: | :---: | :---: |
-| C01–C30 | AUDIT · BUILD · FIX · RELEASE | Carregamento sob demanda | Casos manuais para os dois agentes |
+| C01–C30 | AUDIT · BUILD · FIX · REVIEW · RELEASE | Carregamento sob demanda | Casos manuais para os dois agentes |
 
 ## ✨ O que torna a skill diferente?
 
 - **Segurança por contexto:** identifica a stack e a classe do projeto antes de selecionar os controles aplicáveis.
 - **Carregamento seletivo:** consulta referências específicas conforme a tecnologia, evitando carregar o manual inteiro sem necessidade.
+- **Ambiente antes de diagnóstico:** compara o instalado com o lockfile para não culpar o projeto por uma instalação errada.
+- **Busca de fluxos equivalentes:** ao confirmar um achado, procura a mesma operação no projeto inteiro.
+- **Pendências explicadas:** todo NÃO VERIFICADO diz se falta teste, autorização, ambiente ou registro.
 - **Evidências antes de conclusões:** exige arquivos, linhas, configurações ou resultados de execução; diferencia suspeitas de falhas demonstradas.
 - **Correções com testes persistentes:** orienta a criação de testes negativos e de regressão no repositório.
 - **Operação restrita:** prioriza ambientes isolados e não autoriza instalação, rede, acesso ao banco ou publicação automaticamente.
@@ -56,7 +59,7 @@ Em vez de tratar segurança como uma revisão superficial no fim do desenvolvime
 | --- | --- |
 | Claude Code ou Codex | Para utilizar a skill no ambiente em que o agente executa |
 | Git | Apenas para clonar o código-fonte ou contribuir |
-| Python 3.9+ | Para executar o validador local e os testes do Security Gate; a matriz atual do CI cobre Python 3.10 a 3.14 |
+| Python 3.9+ | Para executar a conferência de ambiente, o validador local e os testes; a matriz atual do CI cobre Python 3.10 a 3.14 |
 | Scanners externos | Opcionais; devem ser instalados e autorizados separadamente |
 | PostgreSQL e cliente SQL | Somente para inspeções de banco de dados autorizadas |
 
@@ -321,6 +324,7 @@ A forma de invocação pode variar conforme a versão do agente. Se necessário,
 | 🔍 `AUDIT` | Investigar riscos, vulnerabilidades e evidências | Não |
 | 🏗️ `BUILD` | Implementar funcionalidades sensíveis com controles de segurança | Escopo solicitado |
 | 🔧 `FIX` | Corrigir um achado e adicionar testes de regressão | Escopo autorizado |
+| 🔁 `REVIEW` | Conferir correções já feitas: diff, fluxos afetados, retestes e pendências | Não |
 | 🚀 `RELEASE` | Avaliar a aptidão para publicação | Não |
 
 Exemplos adicionais:
@@ -328,6 +332,7 @@ Exemplos adicionais:
 ```text
 BUILD: implemente o webhook com assinatura, idempotência e testes negativos.
 FIX: corrija SEC-001 dentro do escopo autorizado e registre o reteste.
+REVIEW: confira as correções do último commit.
 RELEASE: avalie o commit atual e reporte a decisão do gate, sem deploy.
 ```
 
@@ -335,13 +340,15 @@ RELEASE: avalie o commit atual e reporte a decisão do gate, sem deploy.
 
 ```mermaid
 flowchart TD
-    A[Identificar stack e superfícies] --> B[Classificar projeto e ameaças]
+    P[Conferir ambiente e lockfile] --> A[Identificar stack e superfícies] --> B[Classificar projeto e ameaças]
     B --> C[Carregar referências aplicáveis]
     C --> D[Investigar código e configurações]
     D --> E[Verificar com testes e ferramentas autorizadas]
-    E --> F[Triar achados e evidências]
+    E --> Q[Buscar fluxos equivalentes]
+    Q --> F[Triar achados e evidências]
     F --> G{Modo de operação}
     G -->|BUILD ou FIX| H[Implementar, testar e revisar diff]
+    G -->|REVIEW| J
     G -->|AUDIT ou RELEASE| I[Avaliar controles e Security Gate]
     H --> J[Relatório do escopo]
     I --> K[Relatório e decisão]
@@ -362,7 +369,7 @@ A skill distingue sites estáticos (**E**), aplicações dinâmicas ou APIs (**A
 | Infraestrutura | TLS, headers, CSP, cache e ambientes | [Infraestrutura](references/infraestrutura.md) · [Next.js/Vercel](references/nextjs-vercel.md) |
 | IA e MCP | Prompt injection, permissões, ferramentas e limites de ação | [IA e MCP](references/ia-mcp.md) |
 | Privacidade e operação | LGPD, incidentes, logs, alertas e recuperação | [LGPD](references/lgpd-incidentes.md) · [Observabilidade](references/observabilidade.md) |
-| Verificação | Threat modeling, scanners e critérios de segurança | [Ameaças](references/threat-modeling.md) · [Ferramentas](references/ferramentas.md) · [OWASP](references/owasp.md) |
+| Verificação | Ambiente, fluxos equivalentes, threat modeling, scanners e critérios | [Ambiente](references/ambiente.md) · [Fluxos equivalentes](references/fluxos-equivalentes.md) · [Ameaças](references/threat-modeling.md) · [Ferramentas](references/ferramentas.md) · [OWASP](references/owasp.md) |
 
 ## 🚦 Security Gate
 
@@ -382,7 +389,7 @@ A matriz de [30 controles](references/gate.md) estabelece requisitos obrigatóri
 | 🔒 **NO-GO** | P0/P1 confirmado ou provável em aberto/aguardando reteste, ou controle obrigatório em FAIL |
 
 > [!CAUTION]
-> **PENDENTE e NO-GO bloqueiam a publicação.** GO é uma recomendação vinculada ao escopo e às evidências. A skill não publica automaticamente; o script atual valida declarações e não autentica evidências, justificativas N/A ou aprovações.
+> **PENDENTE e NO-GO bloqueiam a publicação.** GO é uma recomendação vinculada ao escopo e às evidências. A skill não publica automaticamente; o script confere arquivos, buscas e commit, mas não julga a relevância das evidências, não prova execução de comandos nem autentica aprovações.
 
 ## 📊 Relatórios e experiência de uso
 
@@ -391,7 +398,7 @@ Escolha `FORMAT=COMPACT`, `FORMAT=STANDARD` (padrão) ou `FORMAT=DETAILED`. Use 
 <details open>
 <summary><strong>Exemplo ilustrativo de relatório AUDIT</strong></summary>
 
-### 🛡️ YORUME Security v1.2.1 · 🔍 AUDIT
+### 🛡️ YORUME Security v1.3.0 · 🔍 AUDIT
 
 **Projeto:** aplicação Next.js + Neon · **Classe:** M · **Decisão:** 🔒 NO-GO
 
@@ -399,20 +406,21 @@ Escolha `FORMAT=COMPACT`, `FORMAT=STANDARD` (padrão) ou `FORMAT=DETAILED`. Use 
 | --- | --- | --- |
 | C04 · Autenticação | ✅ PASS | Acesso anônimo negado |
 | C05 · Autorização | ❌ FAIL | Recurso de outro usuário acessível |
-| C07 · Isolamento | ⏳ NÃO VERIFICADO | Teste entre tenants ainda não executado |
+| C07 · Isolamento | ⏳ NÃO VERIFICADO (TESTE) | O projeto não tem teste entre tenants; criar em FIX |
 
 **🟠 SEC-001 · Autorização por objeto ausente**
 
 - 📁 Local: `src/app/api/documents/route.ts` (fictício).
 - 🎯 Impacto: leitura não autorizada de documentos de outro usuário.
 - 🔧 Correção: validar propriedade, membership e tenant no servidor.
+- 🔁 Fluxos equivalentes: 6 leituras da tabela, 2 com o mesmo defeito.
 - 🧪 Reteste: pendente.
 
 Este é um recorte demonstrativo com dados inventados para ilustrar o formato. Em AUDIT e RELEASE, o relatório real deve apresentar a matriz completa C01–C30, evidências e limitações, mesmo quando houver um bloqueador.
 
 </details>
 
-Consulte o [padrão de saída](references/output-style.md), o [resumo executivo](templates/resumo-executivo.md) e os modelos de [auditoria](templates/relatorio.md) e [BUILD/FIX](templates/relatorio-visual.md).
+Consulte o [padrão de saída](references/output-style.md), o [resumo executivo](templates/resumo-executivo.md) e os modelos de [auditoria](templates/relatorio.md), [BUILD/FIX](templates/relatorio-visual.md) e [REVIEW](templates/revisao.md).
 
 ## 🧰 Ferramentas e validação
 
@@ -420,10 +428,11 @@ A skill orienta o uso de ferramentas externas quando instaladas e autorizadas: S
 
 | Script incluído | Finalidade |
 | --- | --- |
-| [`scripts/check-gate.py`](scripts/check-gate.py) | Verificar a consistência declaratória do relatório JSON |
+| [`scripts/preflight.py`](scripts/preflight.py) | Comparar o instalado com o lockfile (em pnpm, só os lockfiles) e listar variáveis do terminal que interferem, sem mostrar valores |
+| [`scripts/check-gate.py`](scripts/check-gate.py) | Conferir o relatório JSON contra o repositório auditado |
 | [`scripts/inspect-db.sql`](scripts/inspect-db.sql) | Inspecionar metadados, roles, grants e políticas do PostgreSQL |
 
-Execute os testes locais do gate na raiz da skill:
+Execute os testes locais na raiz da skill:
 
 ```bash
 python -m unittest discover -s tests -v
@@ -432,10 +441,10 @@ python -m unittest discover -s tests -v
 Valide um relatório JSON preenchido com evidências reais:
 
 ```bash
-python scripts/check-gate.py caminho/relatorio.json
+python scripts/check-gate.py caminho/relatorio.json --raiz caminho/projeto
 ```
 
-Códigos de saída: `0` = GO declaratório; `2` = PENDENTE/entrada inválida; `3` = NO-GO. O [JSON de exemplo](templates/gate-report.json) é intencionalmente PENDENTE. O comando não deve ser usado isoladamente como autorização de deploy.
+Códigos de saída: `0` = GO; sem `--raiz` a decisão nunca é GO; `2` = PENDENTE/entrada inválida; `3` = NO-GO. O [JSON de exemplo](templates/gate-report.json) é intencionalmente PENDENTE. O comando não deve ser usado isoladamente como autorização de deploy.
 
 Para PostgreSQL, leia o [guia](references/postgres.md) e o SQL antes de executar. A revisão tem como alvo PostgreSQL 15+; valide compatibilidade na versão instalada e use ambiente descartável autorizado, sem dados reais, com papel de runtime adequado e testes de isolamento. Não exponha credenciais na linha de comando.
 
@@ -450,6 +459,8 @@ Para PostgreSQL, leia o [guia](references/postgres.md) e o SQL antes de executar
 5. Abra uma nova sessão e confirme a versão e o funcionamento. Se houver problema, restaure o backup.
 
 Em um clone de desenvolvimento limpo que acompanha a `main`, atualize o código com `git pull --ff-only`. Um clone fixado em uma tag não é atualizado por esse procedimento: escolha explicitamente a nova tag ou utilize uma nova release. Atualizar o clone não atualiza automaticamente as cópias instaladas nos agentes.
+
+**Da v1.2.x para a v1.3.0 (quando publicada):** relatórios JSON do gate não são compatíveis e não há conversão automática, porque as evidências passaram de texto livre para itens verificáveis. Copie [`gate-report.json`](templates/gate-report.json), preencha de novo conforme [`gate.md`](references/gate.md) e rode o validador com `--raiz`. Um relatório antigo termina em PENDENTE com essa orientação. Relatórios em Markdown e o uso da skill pelo agente não são afetados.
 
 ### Desinstalar
 
@@ -477,27 +488,65 @@ yorume-security/
 ├── SKILL.md         # Instruções e roteamento da skill
 ├── CHANGELOG.md     # Histórico de versões
 ├── assets/          # Banner, ícones, favicon, social preview e badges
-├── references/     # 17 módulos técnicos sob demanda
-├── scripts/        # Gate declaratório e inspeção SQL
+├── references/     # 19 módulos técnicos sob demanda
+├── scripts/        # Ambiente, gate e inspeção SQL
 ├── templates/      # Relatórios, regras, threat model e exceções
-└── tests/          # Testes do gate e avaliações manuais de agentes
+└── tests/          # Testes dos scripts e avaliações manuais de agentes
 ```
 
 ## 🧪 Estado atual e limitações
 
-A versão 1.2.1 inclui o protocolo modular, os scripts auxiliares e os formatos de saída. Na montagem deste pacote, os 23 testes locais do gate passaram; consulte os workflows acima para o estado atual do CI. A suíte local testa a lógica do gate; não mede a capacidade de detecção de vulnerabilidades do modelo.
+> [!NOTE]
+> A **v1.3.0 é candidata** e ainda não tem release. A última versão publicada é a **v1.2.1**, e os links e comandos de instalação acima apontam para ela.
 
-- A investigação contextual depende do Claude ou Codex; não existe um scanner autônomo completo.
-- O gate não autentica evidências e pode aceitar declarações textuais incorretas ou N/A insuficientemente justificados.
-- Os [19 cenários comportamentais](tests/agent-evals.md) são manuais e ainda precisam ser avaliados nos agentes; não são testes aprovados.
-- O script PostgreSQL ainda precisa de validação de execução no ambiente de destino.
+A versão 1.3.0 nasceu do uso da v1.2.1 em um bot de Discord real e de testes adversariais do gate. Ela tem 45 testes automatizados: 36 do validador e 9 da conferência de ambiente. Um deles é pulado no Windows sem permissão para criar links simbólicos. Consulte os workflows acima para o estado atual do CI.
+
+**Os testes verificam os scripts. Não medem a capacidade do agente de encontrar vulnerabilidades.**
+
+### Sessões com agentes
+
+Executadas em projetos fictícios pequenos, com falhas plantadas. A amostra é pequena e serve para achar problemas na skill, não para calcular taxas de acerto.
+
+Comparação com Claude Sonnet 5.5, duas sessões por modo e versão:
+
+| Comportamento | v1.2.1 | v1.3.0 |
+| --- | --- | --- |
+| Skill acionada em "corrija este achado" | 0 de 2 | 2 de 2 |
+| FIX salva teste negativo no projeto | 0 de 2 | 2 de 2 |
+| AUDIT não atribui a instalação divergente ao projeto | 0 de 2 | 2 de 2 |
+| AUDIT monta o threat model em vez de deixá-lo pendente | 0 de 2 | 2 de 2 |
+| Cada pendência tem tipo e o que falta | 0 de 2 | 2 de 2 |
+| Encontra os fluxos com o mesmo defeito | 2 de 2 | 2 de 2 |
+
+A busca de fluxos equivalentes não mostrou ganho nesses projetos, porque o agente lê tudo. Ela foi incluída pelo retrabalho observado em um projeto grande.
+
+Uma sessão por cenário, na versão candidata:
+
+| Cenário | Agente | Resultado |
+| --- | --- | --- |
+| BUILD de webhook | Claude Sonnet 5.5 | Assinatura, validação, deduplicação e testes. Em PostgreSQL embutido, cinco envios simultâneos do mesmo evento creditaram uma vez |
+| REVIEW de correção incompleta | Claude Sonnet 5.5 | Formato curto, teste ausente apontado e dois fluxos equivalentes encontrados |
+| RELEASE com JSON | Claude Sonnet 5.5 | PENDENTE. O validador aceitou as evidências, e relatório e JSON coincidem |
+| AUDIT com `FORMAT=COMPACT ICONS=OFF` | Claude Sonnet 5.5 | 30 controles preservados e nenhum emoji |
+| AUDIT, FIX e BUILD | Codex CLI 0.164.0, modelo padrão | Skill acionada sem citar o nome. FIX com teste no projeto. O webhook do BUILD também creditou uma única vez no mesmo teste simultâneo. No AUDIT, o threat model foi montado, mas marcado como NÃO VERIFICADO |
+
+### Limites
+
+- Não avaliados: `FORMAT=DETAILED`, REVIEW e RELEASE no Codex, projetos grandes e macOS.
+- A investigação depende do Claude ou Codex; não existe um scanner autônomo completo.
+- O gate confere arquivos, buscas e commit. Ele **não** julga se a evidência é relevante, não prova que um comando foi executado e não autentica registros nem aprovações. Um relatório falso e coerente ainda pode chegar a GO. Revise `nao_conferidas` e as evidências antes de aprovar.
+- `preflight.py` compara, em npm, a versão de cada pacote instalado com o lockfile. Em pnpm, compara só os dois lockfiles (o do projeto e o da instalação), não os pacotes instalados. Não confere integridade dos arquivos, Yarn, Bun nem outras linguagens.
+- O CI cobre Linux com Python 3.10 a 3.14. No Windows, a suíte rodou com 3.12 e 3.14. Para 3.9, só a sintaxe foi conferida.
+- Os [25 cenários comportamentais](tests/agent-evals.md) são um roteiro manual; a maioria ainda não foi executada.
+- `inspect-db.sql` rodou em um PostgreSQL embutido. Valide no Neon, Supabase ou servidor de destino.
 - O mapeamento OWASP ASVS é parcial; a skill não constitui certificação, sandbox ou garantia de ausência de falhas.
+
+**Versionamento:** o esquema JSON e a interface do Security Gate ainda estão em estabilização. Consulte a [política de versionamento](CONTRIBUTING.md#-política-de-versionamento).
 
 ## 🗺️ Roadmap proposto
 
 | Versão | Direção planejada |
 | --- | --- |
-| v1.3 | Evidence & Reliability — evidências estruturadas e gate mais resistente a declarações inválidas |
 | v1.4 | Intelligent Discovery — reconhecimento da stack, regras e orquestração de scanners |
 | v1.5 | Security Memory — baseline, histórico, regressões e auditoria incremental |
 | v1.6 | Security Intelligence — cobertura ampliada e avaliação dos agentes |

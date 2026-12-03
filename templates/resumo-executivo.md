@@ -1,4 +1,4 @@
-# 🛡️ YORUME Security v1.2.1 · {ícone do modo} {AUDIT | BUILD | FIX | RELEASE}
+# 🛡️ YORUME Security v1.3.0 · {ícone do modo} {AUDIT | BUILD | FIX | RELEASE}
 
 Projeto: **{nome}** · Commit: `{hash ou NÃO VERIFICADO}` · Ambiente: {ambiente} · Data: {data}
 Escopo: {superfícies e exclusões} · Revisão: {integral/parcial} · Classe: {E/A/M +S quando aplicável}

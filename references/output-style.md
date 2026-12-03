@@ -4,13 +4,14 @@ Apresentação humana em Markdown portátil para Claude Code e Codex. Este módu
 
 ## 1. Cabeçalho e densidade
 
-Abra a entrega final com `# 🛡️ YORUME Security v1.2.1 · {ícone} {MODO}` e uma linha com projeto, commit (ou NÃO VERIFICADO), ambiente, escopo e classe quando aplicáveis. Em seguida, mostre o resultado e o que o usuário precisa fazer primeiro. Não use banners ASCII, HTML, ANSI, arte decorativa ou barras de progresso fictícias. Durante o trabalho, atualizações breves e factuais; não repita o cabeçalho em cada mensagem.
+Abra a entrega final com `# 🛡️ YORUME Security v1.3.0 · {ícone} {MODO}` e uma linha com projeto, commit (ou NÃO VERIFICADO), ambiente, escopo e classe quando aplicáveis. Em seguida, mostre o resultado e o que o usuário precisa fazer primeiro. Não use banners ASCII, HTML, ANSI, arte decorativa ou barras de progresso fictícias. Durante o trabalho, atualizações breves e factuais; não repita o cabeçalho em cada mensagem.
 
 | Modo | Ícone | Foco da entrega |
 |---|---|---|
 | AUDIT | 🔍 | Achados, evidências, cobertura e próximos passos |
 | BUILD | 🏗️ | Funcionalidade, controles implementados, testes e limitações |
 | FIX | 🔧 | Correção, diff, testes antes/depois e risco residual |
+| REVIEW | 🔁 | Correções, fluxos afetados, retestes e pendências |
 | RELEASE | 🚀 | Decisão do gate, bloqueadores, evidências e aprovação |
 
 - `STANDARD` (padrão): cabeçalho, resumo executivo, tabelas, seções de evidência e próximos passos.
@@ -49,6 +50,6 @@ Seções: 📋 Resumo executivo; 🎯 Faça primeiro; 🚨 Achados; 🧾 Evidên
 
 ## 4. Integração com relatórios
 
-Leia [resumo executivo](../templates/resumo-executivo.md) para abertura; AUDIT/RELEASE seguem [relatório de segurança](../templates/relatorio.md) integralmente. BUILD/FIX seguem [relatório de implementação/correção](../templates/relatorio-visual.md). Os templates são para a resposta na conversa; não grave arquivos no repositório só para entregar a formatação.
+Leia [resumo executivo](../templates/resumo-executivo.md) para abertura; AUDIT/RELEASE seguem [relatório de segurança](../templates/relatorio.md) integralmente. BUILD/FIX seguem [relatório de implementação/correção](../templates/relatorio-visual.md). REVIEW segue [revisão de correções](../templates/revisao.md), sem resumo executivo nem tabela de 30 controles. Os templates são para a resposta na conversa; não grave arquivos no repositório só para entregar a formatação.
 
 JSON, logs de máquina, campos de `gate-report.json`, IDs, valores canônicos, argumentos de CLI, exit codes e o validador permanecem sem decoração. Nunca insira emojis nos valores consumidos por scripts. Se o pedido for JSON estrito, entregue apenas JSON válido conforme schema existente, sem cabeçalho ou cercas extras. Não edite evidências para fins de apresentação, salvo redação de dados sensíveis.

@@ -40,6 +40,24 @@ Substitua `SEU-USUARIO` pelo login do seu fork. Os testes do gate usam a bibliot
 
 Mantenha PT-BR como idioma principal da documentação atual. Utilize commits claros, por exemplo `fix: valida exceções expiradas` ou `docs: esclarece limite do gate`. Não adicione dependências sem justificar necessidade e risco. Atualize o changelog quando a alteração impactar o comportamento ou distribuição.
 
+## 🔢 Política de versionamento
+
+As versões seguem o formato `MAJOR.MINOR.PATCH`, com uma ressalva para o Security Gate.
+
+| Parte | Estado | Compromisso |
+| --- | --- | --- |
+| Uso da skill: nome, instalação e modos de operação | Estável | Mudança incompatível exige nova versão MAJOR |
+| Esquema JSON do gate e interface de `check-gate.py` (argumentos, campos de saída e códigos de saída) | **Em estabilização** | Pode haver mudança incompatível em versão MINOR, nunca em PATCH |
+
+Toda mudança incompatível no gate deve:
+
+1. aparecer no [changelog](CHANGELOG.md) com o rótulo **Incompatível**;
+2. alterar o campo `esquema` do relatório, quando o formato do JSON mudar;
+3. explicar como gerar um relatório compatível;
+4. fazer o validador recusar o formato antigo com uma mensagem clara, sem retornar GO.
+
+Se você automatiza o gate, fixe a versão da skill e leia o changelog antes de atualizar. O fim da estabilização será anunciado no changelog; a partir daí, mudanças incompatíveis no gate também exigirão versão MAJOR.
+
 ## 🧪 Testes e evidências
 
 Inclua resultados efetivamente executados, versão da ferramenta, escopo e limitações. Mudanças na lógica do gate exigem testes de regressão em `tests/test_gate.py` ou novos módulos descobertos pelo unittest. Mudanças nas instruções do agente devem incluir cenários apropriados em `tests/agent-evals.md` e declarar se foram executados em Claude/Codex. Mudanças em SQL devem ser verificadas em PostgreSQL descartável, com dados sintéticos; não use produção.

@@ -1,4 +1,4 @@
-# 🛡️ YORUME Security v1.2.1 · {🏗️ BUILD | 🔧 FIX}
+# 🛡️ YORUME Security v1.3.0 · {🏗️ BUILD | 🔧 FIX}
 
 {Use cabeçalho e resumo de `resumo-executivo.md` adaptados ao escopo. Sem GO global.}
 
@@ -13,6 +13,10 @@
 | `caminho:linha` | {mudança efetiva e motivo} | {Cxx / SEC-xxx} |
 
 {Causa raiz, funções compartilhadas impactadas, diff revisado e casos legítimos preservados.}
+
+## 🔁 Fluxos equivalentes
+
+{Padrão buscado, total e classificação. Em FIX, liste os que têm o mesmo defeito e não foram alterados.}
 
 ## 🧪 Testes e validação
 
