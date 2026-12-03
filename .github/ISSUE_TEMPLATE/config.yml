@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: "🔒 Reportar uma vulnerabilidade em privado"
-    url: https://github.com/Saiter4/YORUME-Security/security/advisories
+    url: https://github.com/Saiter4/YORUME-Security-OSS/security/advisories
     about: "Use Report a vulnerability quando habilitado. Não publique detalhes de segurança em issues."

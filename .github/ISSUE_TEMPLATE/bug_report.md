@@ -6,7 +6,7 @@ labels: ""
 assignees: ""
 ---
 
-> Se o problema puder expor dados, permitir bypass de segurança ou afetar a integridade da skill, não publique detalhes aqui. Utilize o canal privado em [Security → Advisories](https://github.com/Saiter4/YORUME-Security/security/advisories).
+> Se o problema puder expor dados, permitir bypass de segurança ou afetar a integridade da skill, não publique detalhes aqui. Utilize o canal privado em [Security → Advisories](https://github.com/Saiter4/YORUME-Security-OSS/security/advisories).
 
 ## 🐛 Descrição
 
