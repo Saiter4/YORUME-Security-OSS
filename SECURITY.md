@@ -16,7 +16,7 @@ Esta tabela deve ser atualizada pelo mantenedor a cada release. Não há SLA de 
 
 ## 🔒 Como reportar uma vulnerabilidade
 
-Use a opção **Report a vulnerability** em [Security → Advisories](https://github.com/Saiter4/YORUME-Security/security/advisories), quando o canal privado estiver habilitado. Se não estiver disponível, aguarde a disponibilização de um canal privado pelo mantenedor; não publique detalhes sensíveis em issues ou PRs.
+Use a opção **Report a vulnerability** em [Security → Advisories](https://github.com/Saiter4/YORUME-Security-OSS/security/advisories), quando o canal privado estiver habilitado. Se não estiver disponível, aguarde a disponibilização de um canal privado pelo mantenedor; não publique detalhes sensíveis em issues ou PRs.
 
 Não publique credenciais, tokens, dados pessoais, relatórios de clientes, provas de conceito exploráveis ou detalhes de falhas ainda não corrigidas em canais públicos.
 
